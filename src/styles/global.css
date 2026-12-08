@@ -1,0 +1,344 @@
+/* সহজ নাহু-সরফ — মূল স্টাইল (মোবাইল-ফার্স্ট) */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8fb;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #5b6676;
+  --line: #dfe5ee;
+  --blue: #1e5fa8;
+  --blue-soft: #e8f1fc;
+  --green: #1d7f47;
+  --green-soft: #e6f5ec;
+  --red: #c0392b;
+  --red-soft: #fdecea;
+  --gold: #b8860b;
+  --gold-soft: #fff6d1;
+  --shadow: 0 1px 3px rgba(20, 30, 50, 0.08), 0 4px 14px rgba(20, 30, 50, 0.06);
+  --radius: 14px;
+  --font-bn: 'Hind Siliguri', 'Noto Sans Bengali', 'Amiri', system-ui, sans-serif;
+  --font-ar: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #11151b;
+  --surface: #171c24;
+  --card: #1c222b;
+  --text: #e7eaf0;
+  --muted: #a3adbb;
+  --line: #2d3541;
+  --blue: #7cb3ff;
+  --blue-soft: #1b2b42;
+  --green: #6fd69a;
+  --green-soft: #17311f;
+  --red: #ff8a80;
+  --red-soft: #3a1e1e;
+  --gold: #f2c94c;
+  --gold-soft: #33290f;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-bn);
+  font-size: 17px;
+  line-height: 1.75;
+}
+a { color: var(--blue); }
+img { max-width: 100%; }
+
+.ar, [lang='ar'] {
+  font-family: var(--font-ar);
+  font-size: 1.22em;
+  line-height: 1.9;
+  unicode-bidi: isolate;
+}
+.ar .ar { font-size: 1em; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- হেডার ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; align-items: center; gap: 10px; min-height: 58px; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 1.1rem; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.spacer { flex: 1; }
+.icon-btn {
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  border-radius: 10px; min-width: 40px; height: 40px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: .9rem; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--blue); }
+.icon-btn[aria-pressed='true'] { background: var(--blue-soft); border-color: var(--blue); }
+.nav { display: none; gap: 4px; }
+.nav a { text-decoration: none; color: var(--text); padding: 6px 10px; border-radius: 8px; }
+.nav a:hover, .nav a[aria-current='page'] { background: var(--blue-soft); color: var(--blue); }
+.mobile-nav { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 8px; scrollbar-width: none; }
+.mobile-nav a { flex: none; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); padding: 3px 12px; border-radius: 99px; font-size: .9rem; }
+.mobile-nav a[aria-current='page'] { background: var(--blue); color: #fff; border-color: var(--blue); }
+@media (min-width: 760px) {
+  .nav { display: flex; }
+  .mobile-nav { display: none; }
+}
+
+main { padding: 20px 0 48px; }
+h1, h2, h3 { line-height: 1.35; }
+h1 { font-size: 1.6rem; margin: .3em 0; }
+h2 { font-size: 1.3rem; margin-top: 1.8em; padding-bottom: .25em; border-bottom: 2px solid var(--gold-soft); }
+h3 { font-size: 1.1rem; color: var(--blue); }
+
+/* ---------- হোম ---------- */
+.hero { text-align: center; padding: 18px 0 8px; }
+.hero .bismillah { font-family: var(--font-ar); font-size: 1.5rem; color: var(--green); }
+.hero h1 { font-size: 2rem; margin: 0; }
+.hero p { color: var(--muted); margin: .3em auto 1em; max-width: 34em; }
+.cards { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 18px 0; }
+@media (min-width: 700px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+.card {
+  display: block; text-decoration: none; color: var(--text);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px; border-top: 5px solid var(--c, var(--blue));
+}
+.card:hover { transform: translateY(-1px); border-color: var(--c); }
+.card .ar { color: var(--c); display: block; font-size: 1.5rem; }
+.card h2 { border: 0; margin: 0; font-size: 1.2rem; padding: 0; }
+.card p { margin: .3em 0 0; color: var(--muted); font-size: .95rem; }
+.c-blue { --c: var(--blue); } .c-green { --c: var(--green); } .c-red { --c: var(--red); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+  background: var(--blue); color: #fff; border: 0; border-radius: 12px;
+  padding: 10px 20px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+:root[data-theme='dark'] .btn { color: #0d1420; }
+.btn.secondary { background: var(--card); color: var(--blue); border: 1px solid var(--blue); }
+.progress { margin: 18px auto; max-width: 520px; text-align: start; }
+.progress-bar { height: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.progress-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .4s; }
+.progress small { color: var(--muted); }
+
+/* ---------- সার্চ ---------- */
+.search { position: relative; max-width: 620px; margin: 0 auto; }
+.search input {
+  width: 100%; font: inherit; font-size: 1.05rem; padding: 12px 16px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--card); color: var(--text);
+}
+.search input:focus { outline: none; border-color: var(--blue); }
+.search-results { text-align: start; margin-top: 8px; }
+.search-results:empty { display: none; }
+.search-results a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; background: var(--card); text-decoration: none; color: var(--text); }
+.search-results a strong { color: var(--blue); }
+.search-results .ex { font-size: .9rem; color: var(--muted); }
+.search-results mark { background: var(--gold-soft); color: inherit; }
+.search-results .none { color: var(--muted); padding: 8px; }
+
+/* ---------- পাঠ-তালিকা ---------- */
+.module { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 14px 0; overflow: hidden; }
+.module > header { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.module > header b { color: var(--c, var(--blue)); }
+.module > header small { color: var(--muted); }
+.module ol { list-style: none; margin: 0; padding: 0; }
+.module li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); }
+.module li:first-child { border-top: 0; }
+.module li a { flex: 1; text-decoration: none; font-weight: 600; }
+.module li .soon { flex: 1; color: var(--muted); }
+.module li .soon em { font-style: normal; font-size: .78rem; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; margin-inline-start: 6px; white-space: nowrap; }
+.check {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--card); color: transparent;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; padding: 0;
+}
+.check[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.check:disabled { opacity: .35; cursor: default; }
+.badge { font-size: .75rem; border-radius: 99px; padding: 1px 9px; border: 1px solid; white-space: nowrap; }
+.badge.draft { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+.badge.ok { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+
+/* ---------- পাঠের পাতা ---------- */
+.lesson-head { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.lesson-head .crumb { font-size: .9rem; color: var(--muted); }
+.lesson-head .crumb a { color: var(--muted); }
+.lesson-head h1 .ar { display: block; color: var(--blue); font-size: 1.6em; line-height: 1.6; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.draft-note { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; font-size: .93rem; }
+.lesson-body table { border-collapse: collapse; width: 100%; min-width: 420px; background: var(--card); }
+.lesson-body th, .lesson-body td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; vertical-align: middle; }
+.lesson-body th { background: var(--blue-soft); color: var(--blue); }
+.lesson-body tr:nth-child(even) td { background: var(--surface); }
+.table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 10px; border: 1px solid var(--line); }
+.table-wrap table { border: 0; }
+.lesson-body blockquote {
+  margin: 12px 0; padding: 10px 14px; border-inline-start: 4px solid var(--green);
+  background: var(--green-soft); border-radius: 10px;
+}
+.lesson-body blockquote p { margin: .2em 0; }
+.lesson-body .note { background: var(--blue-soft); border-radius: 10px; padding: 8px 12px; border: 1px dashed var(--blue); }
+.lesson-body .std { background: var(--red-soft); border-radius: 10px; padding: 8px 12px; border: 1px dashed var(--red); }
+.source { margin-top: 28px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: .93rem; color: var(--muted); }
+.lesson-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+/* ---------- তাশজীর (গাছ-চিত্র) ---------- */
+.tashjir {
+  direction: rtl; margin: 14px 0 22px; padding: 14px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); position: relative;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.tashjir:fullscreen { overflow: auto; padding: 32px; background: var(--bg); font-size: 1.25rem; }
+.tashjir ul { list-style: none; margin: 0; padding: 0; }
+.tashjir .node { display: inline-block; }
+.tashjir li li li > .node { display: block; text-align: right; }
+.tashjir .node .t, .tashjir .node .d { unicode-bidi: isolate; }
+.tashjir .node .d { font-weight: 400; color: var(--muted); }
+.tashjir .node .sep { color: var(--muted); }
+.tashjir > ul > li > .node .d, .tashjir > ul > li > ul > li > .node .d { display: block; font-size: .88em; }
+.tashjir > ul > li > .node .sep, .tashjir > ul > li > ul > li > .node .sep { display: none; }
+/* স্তর ১: মূল শিরোনাম */
+.tashjir > ul > li > .node {
+  display: block; width: fit-content; max-width: 100%; margin: 0 auto 14px; text-align: center !important;
+  background: var(--red); color: #fff; padding: 4px 22px; border-radius: 12px;
+  font-weight: 700; box-shadow: var(--shadow);
+}
+:root[data-theme='dark'] .tashjir > ul > li > .node { color: #1a0f0f; }
+.tashjir > ul > li > .node .t .ar { font-size: 1.45em; }
+.tashjir > ul > li > .node .d { color: #fff; opacity: .95; }
+:root[data-theme='dark'] .tashjir > ul > li > .node .d { color: #1a0f0f; }
+/* স্তর ২: শাখার কার্ড */
+.tashjir > ul > li > ul { display: grid; gap: 12px; grid-template-columns: 1fr; position: relative; }
+@media (min-width: 720px) {
+  .tashjir > ul > li > ul { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+.tashjir > ul > li > ul > li {
+  background: var(--card); border: 2px dashed var(--blue); border-radius: 14px; padding: 10px 12px; position: relative;
+}
+.tashjir > ul > li > ul > li::before {
+  content: ''; position: absolute; top: -14px; right: 50%; height: 12px; border-right: 2px solid var(--red);
+}
+.tashjir > ul > li > ul > li > .node {
+  display: block; text-align: center !important; font-weight: 700; color: var(--blue);
+  background: var(--gold-soft); border-radius: 10px; padding: 2px 10px; margin-bottom: 6px;
+}
+/* স্তর ৩ ও তার নিচে: ডান দিক থেকে রেখা */
+.tashjir li li ul { margin-right: 10px; padding-right: 12px; border-right: 2px solid var(--line); }
+.tashjir li li li { position: relative; padding: 2px 0; }
+.tashjir li li li::before { content: ''; position: absolute; right: -12px; top: 1.05em; width: 9px; border-top: 2px solid var(--line); }
+.tashjir li li li > .node { color: var(--text); }
+.tashjir > ul > li > ul > li > ul > li > .node { color: var(--green); font-weight: 600; }
+.tashjir > ul > li > ul > li > ul > li > ul > li > .node { color: var(--red); }
+.tashjir > ul > li > ul > li > ul > li > ul > li > ul > li > .node { color: var(--text); }
+.tashjir strong { color: var(--gold); }
+.tashjir-tools { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+
+/* ---------- কুইজ ---------- */
+.quiz { margin-top: 26px; }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 12px 0; }
+.q p.qt { margin: 0 0 8px; font-weight: 600; }
+.q .opts { display: grid; gap: 8px; }
+.q button.opt {
+  text-align: start; font: inherit; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--text);
+}
+.q button.opt:hover:not(:disabled) { border-color: var(--blue); }
+.q button.opt.right { border-color: var(--green); background: var(--green-soft); }
+.q button.opt.wrong { border-color: var(--red); background: var(--red-soft); }
+.q button.opt:disabled { cursor: default; }
+.q .fb { margin-top: 8px; font-size: .95rem; }
+.q .fb.right { color: var(--green); }
+.q .fb.wrong { color: var(--red); }
+.quiz-score { font-weight: 700; color: var(--green); }
+
+/* ---------- পরিভাষা ---------- */
+.gl-list { display: grid; gap: 10px; }
+.term { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.term .ar { font-size: 1.45rem; color: var(--blue); }
+.term .tr { color: var(--green); font-weight: 600; margin-inline-start: 8px; }
+.term p { margin: .2em 0; }
+.term .refs { font-size: .88rem; color: var(--muted); }
+
+/* ---------- ইন্টারঅ্যাক্টিভ তাশজীর (markmap) ---------- */
+.mm-overlay { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; }
+.mm-overlay[hidden] { display: none; }
+.mm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.mm-bar .spacer { flex: 1; }
+.mm-bar .icon-btn { min-width: 40px; }
+.mm-hint { font-size: .8rem; color: var(--muted); flex-basis: 100%; order: 9; }
+@media (min-width: 760px) { .mm-hint { flex-basis: auto; order: 0; } }
+.mm-stage { flex: 1; min-height: 0; position: relative; }
+.mm-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+/* আরবি গাছ: মূল ডান দিকে, শাখা বাম দিকে — পুরো ছবি আয়নার মতো উল্টে, প্রতিটি লেখা আবার সোজা করা হয় */
+.mm-stage.rtl .mm-svg { transform: scaleX(-1); }
+.mm-stage.rtl .markmap-foreign > div > div { transform: scaleX(-1); }
+.mm-svg.markmap {
+  --markmap-font: 400 17px/1.75 var(--font-bn);
+  --markmap-text-color: var(--text);
+  --markmap-circle-open-bg: var(--card);
+  color: var(--text);
+}
+.mm-node .ar { font-family: var(--font-ar); font-size: 1.15em; }
+.mm-node { white-space: normal; }
+.tashjir-tools .mm-btn { font-weight: 600; }
+
+/* ---------- তাসরীফ (গারদান) ---------- */
+.tasrif-filter { width: 100%; font: inherit; font-size: 1.05rem; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); margin: 8px 0 4px; }
+.verb-group { margin: 18px 0; }
+.verb-group h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--green); }
+.verb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.verb-card { display: block; text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: center; }
+.verb-card:hover { border-color: var(--green); }
+.verb-card .ar { display: block; font-size: 1.45rem; line-height: 1.7; color: var(--blue); }
+.verb-card small { color: var(--muted); }
+.verb-card[hidden] { display: none; }
+.verb-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.verb-meta div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.verb-meta b { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.verb-meta .ar { font-size: 1.3rem; }
+table.tasrif { border-collapse: collapse; width: 100%; min-width: 340px; direction: rtl; background: var(--card); }
+table.tasrif th, table.tasrif td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; vertical-align: middle; }
+table.tasrif thead th { background: var(--green-soft); color: var(--green); font-size: .9rem; }
+table.tasrif td.form { font-family: var(--font-ar); font-size: 1.3rem; line-height: 1.8; white-space: nowrap; }
+table.tasrif th.pr { text-align: right; font-weight: 400; white-space: nowrap; }
+table.tasrif th.pr .ar { font-size: 1.15rem; }
+table.tasrif th.pr small { display: block; font-size: .72rem; color: var(--muted); direction: ltr; text-align: right; }
+table.tasrif tr.grp td, table.tasrif tr.grp th { border-top: 2px solid var(--green); }
+table.tasrif td.fixed { background: var(--gold-soft); }
+table.tasrif td.fixed::after { content: '*'; color: var(--gold); font-size: .8em; vertical-align: super; }
+table.tasrif td.empty { color: var(--muted); }
+.lazim-note { background: var(--blue-soft); border: 1px dashed var(--blue); border-radius: 10px; padding: 8px 12px; }
+.fix-list li { margin: 4px 0; }
+.credit { font-size: .88rem; color: var(--muted); }
+@media print {
+  table.tasrif td.form { font-size: 13pt; }
+  .tasrif-filter, .verb-nav { display: none !important; }
+  .tasrif-block { break-inside: avoid; }
+}
+
+/* ---------- ফুটার ---------- */
+.site-footer { border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: .9rem; text-align: center; }
+
+/* ---------- প্রিন্ট ---------- */
+@media print {
+  .site-header, .mobile-nav, .toolbar, .site-footer, .lesson-nav, .tashjir-tools, .no-print, .search { display: none !important; }
+  body { font-size: 12pt; background: #fff; color: #000; }
+  main { padding: 0; }
+  .tashjir > ul > li > ul { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .tashjir, .q, .module, .table-wrap { break-inside: avoid; }
+  .q button.opt { border: 1px solid #999; background: #fff; }
+  a { color: #000; text-decoration: none; }
+}
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.crumb { font-size: .9rem; color: var(--muted); }
+.crumb a { color: var(--muted); }
+.tool-banner { display: flex; align-items: center; gap: 14px; margin: 16px 0; padding: 12px 16px; border-radius: var(--radius); text-decoration: none; color: var(--text); background: var(--green-soft); border: 1px solid var(--green); }
+.tool-banner .ar { font-size: 1.7rem; color: var(--green); line-height: 1.6; }
+.tool-banner small { color: var(--muted); }
+.tool-banner > span:last-child { margin-inline-start: auto; font-size: 1.4rem; color: var(--green); }

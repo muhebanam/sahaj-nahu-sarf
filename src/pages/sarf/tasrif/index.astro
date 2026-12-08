@@ -1,0 +1,66 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { VERBS, TYPES } from '../../../data/tasrif';
+import { u } from '../../../lib/url';
+import { normalizeArabic } from '../../../lib/arabic';
+import { bn } from '../../../data/modules';
+
+const groups = TYPES.map((t) => ({ ...t, verbs: VERBS.filter((v) => v.type === t.id) })).filter((g) => g.verbs.length);
+const key = (v: (typeof VERBS)[number]) =>
+  normalizeArabic([v.verb, v.tables.mudari[0], v.tables.amr[6], v.masdar, v.fail || '', v.maful || '', v.bab_mazid || ''].join(' ')) +
+  ' ' + v.bn + ' ' + TYPES.find((t) => t.id === v.type)!.bn + ' ' + v.id;
+---
+
+<Base title="তাসরীফ (গারদান) টেবিল" active="sarf" description="হারাকাতসহ পূর্ণ গারদান: মাযী, মুযারি', আমর ও মাজহূল — ১৪টি সর্বনামসহ।">
+  <article data-pagefind-body data-pagefind-meta="summary:হারাকাতসহ ফে'লের পূর্ণ গারদান: মাযী, মুযারি', আমর ও মাজহূল — ১৪টি সর্বনামসহ।">
+    <div class="crumb" data-pagefind-ignore><a href={u('/sarf/')}>ইলমুস সরফ</a> › তাসরীফ</div>
+    <h1 data-pagefind-meta="title:তাসরীফ (গারদান) টেবিল (التَّصْرِيفُ)"><span class="ar" lang="ar" dir="rtl" style="color:var(--green)">التَّصْرِيفُ</span> — তাসরীফ (গারদান) টেবিল</h1>
+    <p>{bn(VERBS.length)}টি প্রচলিত ফে'লের পূর্ণ গারদান: মাযী, মুযারি', আমর এবং মাজহূল মাযী ও মুযারি' — ১৪টি সর্বনামসহ, পূর্ণ হারাকাতে। সঙ্গে ইসমুল ফায়েল, ইসমুল মাফউল ও মাসদার।</p>
+    <p class="draft-note">⚠️ <b>খসড়া — স্বয়ংক্রিয়ভাবে তৈরি, উস্তায দ্বারা যাচাই প্রয়োজন।</b> রূপগুলো কম্পিউটার-প্রোগ্রাম দিয়ে তৈরি এবং হাতে আংশিক পরীক্ষা করা; যেসব ঘর সংশোধন করা হয়েছে সেগুলো <span style="background:var(--gold-soft)">হলুদ*</span> চিহ্নিত।</p>
+
+    <label for="tf" class="visually-hidden">ফে'ল খুঁজুন</label>
+    <input id="tf" class="tasrif-filter" type="search" placeholder="ফে'ল খুঁজুন — যেমন يقول, বলা বা আজওয়াফ" autocomplete="off" data-pagefind-ignore />
+    <p id="tf-empty" class="soon" hidden>কোনো ফে'ল মেলেনি।</p>
+
+    {groups.map((g) => (
+      <section class="verb-group" data-group>
+        <h2>{g.bn} <span class="ar" lang="ar" dir="rtl">({g.ar})</span></h2>
+        <p class="credit">{g.desc}</p>
+        <div class="verb-grid">
+          {g.verbs.map((v) => (
+            <a class="verb-card" href={u(`/sarf/tasrif/${v.id}/`)} data-key={key(v).toLowerCase()}>
+              <span class="ar" lang="ar" dir="rtl">{v.verb} – {v.tables.mudari[0]}</span>
+              <small>{v.bn}{v.sub ? ` · ${v.sub}` : ''}{v.bab_mazid ? ` · ` : ''}{v.bab_mazid && <span class="ar" lang="ar" dir="rtl">{v.bab_mazid}</span>}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="credit">
+      গারদানের মূল রূপগুলো তৈরি হয়েছে মুক্ত সফটওয়্যার <a href="https://github.com/linuxscout/qutrub" rel="noopener">Qutrub (قطرب)</a> দিয়ে — তাহা যাররূকী (Taha Zerrouki), GPL লাইসেন্স।
+      প্রোগ্রামের কোড এই সাইটে নেই, শুধু তার তৈরি করা টেবিল (সংশোধনসহ) ব্যবহার করা হয়েছে।
+    </p>
+  </article>
+</Base>
+
+<script>
+  import { normalizeArabic } from '../../../lib/arabic';
+  const input = document.getElementById('tf') as HTMLInputElement;
+  const empty = document.getElementById('tf-empty')!;
+  input.addEventListener('input', () => {
+    const q = normalizeArabic(input.value.trim()).toLowerCase();
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      let n = 0;
+      g.querySelectorAll<HTMLElement>('.verb-card').forEach((c) => {
+        const ok = !q || c.dataset.key!.includes(q);
+        c.hidden = !ok;
+        if (ok) n++;
+      });
+      g.hidden = n === 0;
+      shown += n;
+    });
+    empty.hidden = shown > 0;
+  });
+</script>

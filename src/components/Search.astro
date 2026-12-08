@@ -1,0 +1,63 @@
+<div class="search" id="site-search">
+  <input
+    type="search"
+    placeholder="খুঁজুন: দামীর, فاعل, হামযা…"
+    aria-label="পাঠ বা পরিভাষা খুঁজুন"
+    autocomplete="off"
+  />
+  <div class="search-results" aria-live="polite"></div>
+</div>
+
+<script>
+  import { normalizeArabic } from '../lib/arabic';
+
+  const box = document.getElementById('site-search')!;
+  const input = box.querySelector('input')!;
+  const out = box.querySelector('.search-results')!;
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+  let pf: any = null;
+  let failed = false;
+
+  async function load() {
+    if (pf || failed) return pf;
+    try {
+      // Pagefind বিল্ডের সময় /pagefind/ ফোল্ডারে ইনডেক্স তৈরি করে
+      pf = await import(/* @vite-ignore */ base + 'pagefind/pagefind.js');
+      await pf.options({ excerptLength: 18 });
+      pf.init();
+    } catch (e) {
+      failed = true;
+    }
+    return pf;
+  }
+
+  // আরবি থেকে হারাকাত সরানো, আলিফ এক করা; "ال" বাদ দেওয়া রূপও খোঁজা হয়
+  function prepare(q: string) {
+    return normalizeArabic(q).trim();
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  let seq = 0;
+  async function run() {
+    const q = prepare(input.value);
+    const my = ++seq;
+    if (!q) { out.innerHTML = ''; return; }
+    const p = await load();
+    if (!p) { out.innerHTML = '<div class="none">সার্চ ইনডেক্স পাওয়া যায়নি (সাইট বিল্ড করার পর কাজ করবে)।</div>'; return; }
+    const res = await p.debouncedSearch(q, {}, 200);
+    if (res === null || my !== seq) return;
+    const items = await Promise.all(res.results.slice(0, 8).map((r: any) => r.data()));
+    if (my !== seq) return;
+    out.innerHTML = items.length
+      ? items.map((d: any) => {
+          // আরবি খুঁজলে মিল সাধারণত হারাকাতহীন সূচি-অংশে হয়; তখন পাঠের সারাংশ দেখানো হয়
+          const ar = /[\u0600-\u06FF]/.test(q);
+          const ex = ar && d.meta?.summary ? esc(d.meta.summary) : d.excerpt;
+          return `<a href="${esc(d.url)}"><strong>${esc(d.meta?.title || d.url)}</strong><div class="ex">${ex}</div></a>`;
+        }).join('')
+      : '<div class="none">কিছু পাওয়া যায়নি। অন্য শব্দে চেষ্টা করুন।</div>';
+  }
+  input.addEventListener('input', run);
+  input.addEventListener('focus', load, { once: true });
+</script>

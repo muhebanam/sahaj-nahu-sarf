@@ -1,0 +1,79 @@
+---
+import { VERBS } from '../data/tasrif';
+import Base from '../layouts/Base.astro';
+import Search from '../components/Search.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS, MODULES, bn } from '../data/modules';
+import { u } from '../lib/url';
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.module - b.data.module || a.data.order - b.data.order);
+const first = lessons[0];
+const totalTopics = MODULES.reduce((s, m) => s + m.topics.length, 0);
+const counts = Object.fromEntries(
+  (Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((k) => [k, lessons.filter((l) => l.data.section === k).length]),
+);
+---
+
+<Base active="home">
+  <section class="hero">
+    <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1>সহজ নাহু-সরফ</h1>
+    <p>আরবি ব্যাকরণ (নাহু, সরফ ও ইমলা) সহজ বাংলায়, রঙিন গাছ-চিত্র (তাশজীর), উদাহরণ আর কুইজসহ। সম্পূর্ণ বিনামূল্যে, লগইন ছাড়া।</p>
+    <Search />
+    <div style="margin-top:18px">
+      {first && <a class="btn" id="start-btn" href={u(`/lesson/${first.id}/`)}>▶ প্রথম পাঠ থেকে শুরু করুন</a>}
+    </div>
+    <div class="progress" data-total={lessons.length} data-slugs={lessons.map((l) => l.id).join(',')}>
+      <div class="progress-bar"><span></span></div>
+      <small data-progress-text>এখনো কোনো পাঠ সম্পন্ন হয়নি।</small>
+    </div>
+  </section>
+
+  <div class="cards">
+    {(Object.entries(SECTIONS) as [keyof typeof SECTIONS, (typeof SECTIONS)[keyof typeof SECTIONS]][]).map(([id, s], i) => (
+      <a class={`card c-${s.color}`} href={u(`/${id}/`)}>
+        <span class="ar" lang="ar" dir="rtl">{s.titleAr}</span>
+        <h2>{bn(i + 1)}. {s.title}</h2>
+        <p>{s.desc}</p>
+        <p><small>বইয়ের পৃষ্ঠা {s.pages} · প্রস্তুত পাঠ: {bn(counts[id])}</small></p>
+      </a>
+    ))}
+  </div>
+
+  <a class="tool-banner" href={u('/sarf/tasrif/')}>
+    <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
+    <span><b>তাসরীফ (গারদান) টেবিল</b><br /><small>{bn(VERBS.length)}টি ফে'লের পূর্ণ গারদান — মাযী, মুযারি', আমর ও মাজহূল, হারাকাতসহ</small></span>
+    <span aria-hidden="true">→</span>
+  </a>
+
+  <section>
+    <h2>এই সাইট সম্পর্কে</h2>
+    <p>
+      পাঠগুলো <span class="ar" lang="ar">«الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ»</span> (উস্তায মাজদী হাজ্জাজ) বইয়ের অধ্যায়-ক্রম অনুসরণ করে
+      নিজস্ব সহজ বাংলায় লেখা। মোট {bn(MODULES.length)}টি মডিউলে {bn(totalTopics)}টি বিষয়; এখন {bn(lessons.length)}টি নমুনা পাঠ প্রস্তুত,
+      বাকিগুলো শীঘ্রই আসছে। প্রতিটি পাঠের নিচে বইয়ের পৃষ্ঠা নম্বর দেওয়া আছে।
+    </p>
+    <p>একবার খোলার পর সাইটটি ইন্টারনেট ছাড়াও পড়া যায়। মোবাইলে ব্রাউজারের মেনু থেকে "Add to Home screen" চাপলে অ্যাপের মতো ইনস্টল হবে।</p>
+  </section>
+</Base>
+
+<script>
+  import { getDone, bnNum } from '../lib/client';
+  const box = document.querySelector<HTMLElement>('.progress');
+  if (box) {
+    const slugs = (box.dataset.slugs || '').split(',').filter(Boolean);
+    const done = getDone().filter((s) => slugs.includes(s));
+    const pct = slugs.length ? Math.round((done.length / slugs.length) * 100) : 0;
+    box.querySelector<HTMLElement>('.progress-bar span')!.style.width = pct + '%';
+    box.querySelector('[data-progress-text]')!.textContent = done.length
+      ? `অগ্রগতি: ${bnNum(slugs.length)}টি পাঠের মধ্যে ${bnNum(done.length)}টি সম্পন্ন (${bnNum(pct)}%)`
+      : `অগ্রগতি: ${bnNum(slugs.length)}টি পাঠের মধ্যে এখনো কোনোটি সম্পন্ন হয়নি।`;
+    // পরের অসম্পন্ন পাঠে "চালিয়ে যান"
+    const next = slugs.find((s) => !done.includes(s));
+    const btn = document.getElementById('start-btn') as HTMLAnchorElement | null;
+    if (btn && done.length && next) {
+      btn.href = btn.href.replace(/lesson\/[^/]+\/$/, `lesson/${next}/`);
+      btn.textContent = '▶ যেখানে থেমেছিলেন সেখান থেকে চালিয়ে যান';
+    }
+  }
+</script>

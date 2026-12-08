@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quiz from '../../components/Quiz.astro';
+import { getCollection, render } from 'astro:content';
+import { SECTIONS, MODULES, bn } from '../../data/modules';
+import { u } from '../../lib/url';
+import { searchTokens } from '../../lib/arabic';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons')).sort(
+    (a, b) => a.data.module - b.data.module || a.data.order - b.data.order,
+  );
+  return lessons.map((lesson, i) => ({
+    params: { slug: lesson.id },
+    props: { lesson, prev: lessons[i - 1], next: lessons[i + 1] },
+  }));
+}
+const { lesson, prev, next } = Astro.props;
+const { Content } = await render(lesson);
+const d = lesson.data;
+const sec = SECTIONS[d.section];
+const mod = MODULES.find((m) => m.n === d.module);
+// হারাকাত ছাড়া আরবি শব্দগুলো (সার্চ ইনডেক্সের জন্য, পাতায় দেখা যায় না)
+const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => q.q + ' ' + q.options.join(' '))].join(' '));
+---
+
+<Base title={`${d.title} (${d.titleAr})`} active={d.section} description={d.summary}>
+  <article data-pagefind-body data-pagefind-meta={`summary:${d.summary || ""}`}>
+    <header class="lesson-head">
+      <div class="crumb" data-pagefind-ignore>
+        <a href={u(`/${d.section}/`)}>{sec.title}</a> › মডিউল {bn(d.module)}{mod ? `: ${mod.title}` : ''}
+      </div>
+      <h1 data-pagefind-meta={`title:${d.title} (${d.titleAr})`}>
+        <span class="ar" lang="ar" dir="rtl">{d.titleAr}</span>
+        {d.title}
+      </h1>
+      <span class={`badge ${d.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{d.status}</span>
+      <small> · বইয়ের পৃষ্ঠা {d.bookPage}</small>
+    </header>
+
+    <div class="toolbar" data-pagefind-ignore>
+      <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
+      <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+      <button class="icon-btn" type="button" data-done-btn={lesson.id} aria-pressed="false"><span data-label>পাঠ সম্পন্ন হিসেবে চিহ্নিত করুন</span></button>
+    </div>
+
+    {d.status === 'খসড়া' && (
+      <p class="draft-note" data-pagefind-ignore>
+        ⚠️ এই পাঠটি <b>খসড়া</b>। এটি এখনো কোনো উস্তাযের দ্বারা যাচাই করা হয়নি; ভুল চোখে পড়লে জানাবেন।
+      </p>
+    )}
+
+    <div class="lesson-body">
+      <Content />
+    </div>
+
+    <Quiz items={d.quiz} />
+
+    <p class="source">
+      📖 সূত্র: আল-মুলাখখাস (<span class="ar" lang="ar">الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ</span>, উস্তায মাজদী হাজ্জাজ), পৃষ্ঠা {d.bookPage}।
+      ব্যাখ্যা ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় নতুন করে লেখা।
+    </p>
+    <div hidden data-pagefind-weight="2">{tokens}</div>
+  </article>
+
+  <nav class="lesson-nav" aria-label="পাঠ নেভিগেশন">
+    {prev ? <a class="btn secondary" href={u(`/lesson/${prev.id}/`)}>← আগের পাঠ: {prev.data.title}</a> : <span />}
+    {next ? <a class="btn" href={u(`/lesson/${next.id}/`)}>পরের পাঠ: {next.data.title} →</a> : <a class="btn" href={u(`/${d.section}/`)}>পাঠ-তালিকায় ফিরুন</a>}
+  </nav>
+</Base>
+
+<script>
+  import { initCheckButtons, initHarakatToggle } from '../../lib/client';
+  initCheckButtons();
+  initHarakatToggle();
+  // প্রতিটি তাশজীরের নিচে: "ইন্টারঅ্যাক্টিভ ভিউ" (markmap) ও "পূর্ণ পর্দা" বোতাম
+  document.querySelectorAll<HTMLElement>('.tashjir').forEach((t) => {
+    const tools = document.createElement('div');
+    tools.className = 'tashjir-tools';
+    tools.dataset.pagefindIgnore = '';
+    const mmBtn = document.createElement('button');
+    mmBtn.type = 'button';
+    mmBtn.className = 'icon-btn mm-btn';
+    mmBtn.textContent = '🌳 ইন্টারঅ্যাক্টিভ ভিউ';
+    mmBtn.title = 'শাখা খোলা-বন্ধ ও জুম করা যায় এমন গাছ-চিত্র';
+    mmBtn.addEventListener('click', async () => {
+      mmBtn.disabled = true;
+      const old = mmBtn.textContent;
+      mmBtn.textContent = '⏳ লোড হচ্ছে…';
+      try {
+        const { openMarkmap } = await import('../../lib/markmap-view');
+        await openMarkmap(t, mmBtn);
+      } catch (e) {
+        alert('ইন্টারঅ্যাক্টিভ ভিউ লোড করা যায়নি। সাধারণ গাছ-চিত্রটি দেখুন।');
+        console.error(e);
+      } finally {
+        mmBtn.disabled = false;
+        mmBtn.textContent = old;
+      }
+    });
+    tools.append(mmBtn);
+    if (document.fullscreenEnabled) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'icon-btn';
+      b.textContent = '⛶ পূর্ণ পর্দা';
+      b.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : t.requestFullscreen()));
+      tools.append(b);
+    }
+    t.after(tools);
+  });
+</script>

@@ -1,0 +1,230 @@
+[
+ {
+  "id": "kataba",
+  "verb": "كَتَبَ",
+  "bab": "ضمة",
+  "type": "salim",
+  "bn": "লেখা",
+  "masdar": "كِتَابَةٌ"
+ },
+ {
+  "id": "nasara",
+  "verb": "نَصَرَ",
+  "bab": "ضمة",
+  "type": "salim",
+  "bn": "সাহায্য করা",
+  "masdar": "نَصْرٌ"
+ },
+ {
+  "id": "fataha",
+  "verb": "فَتَحَ",
+  "bab": "فتحة",
+  "type": "salim",
+  "bn": "খোলা",
+  "masdar": "فَتْحٌ"
+ },
+ {
+  "id": "daraba",
+  "verb": "ضَرَبَ",
+  "bab": "كسرة",
+  "type": "salim",
+  "bn": "মারা",
+  "masdar": "ضَرْبٌ"
+ },
+ {
+  "id": "alima",
+  "verb": "عَلِمَ",
+  "bab": "فتحة",
+  "type": "salim",
+  "bn": "জানা",
+  "masdar": "عِلْمٌ"
+ },
+ {
+  "id": "karuma",
+  "verb": "كَرُمَ",
+  "bab": "ضمة",
+  "type": "salim",
+  "bn": "সম্মানিত/উদার হওয়া",
+  "masdar": "كَرَمٌ",
+  "intransitive": true
+ },
+ {
+  "id": "akala",
+  "verb": "أَكَلَ",
+  "bab": "ضمة",
+  "type": "mahmuz",
+  "bn": "খাওয়া",
+  "masdar": "أَكْلٌ"
+ },
+ {
+  "id": "saala",
+  "verb": "سَأَلَ",
+  "bab": "فتحة",
+  "type": "mahmuz",
+  "bn": "জিজ্ঞেস করা",
+  "masdar": "سُؤَالٌ"
+ },
+ {
+  "id": "qaraa",
+  "verb": "قَرَأَ",
+  "bab": "فتحة",
+  "type": "mahmuz",
+  "bn": "পড়া",
+  "masdar": "قِرَاءَةٌ"
+ },
+ {
+  "id": "madda",
+  "verb": "مَدَّ",
+  "bab": "ضمة",
+  "type": "mudaaf",
+  "bn": "প্রসারিত করা",
+  "masdar": "مَدٌّ"
+ },
+ {
+  "id": "farra",
+  "verb": "فَرَّ",
+  "bab": "كسرة",
+  "type": "mudaaf",
+  "bn": "পালানো",
+  "masdar": "فِرَارٌ",
+  "intransitive": true
+ },
+ {
+  "id": "waada",
+  "verb": "وَعَدَ",
+  "bab": "كسرة",
+  "type": "mithal",
+  "bn": "প্রতিশ্রুতি দেওয়া",
+  "masdar": "وَعْدٌ"
+ },
+ {
+  "id": "wadaa",
+  "verb": "وَضَعَ",
+  "bab": "فتحة",
+  "type": "mithal",
+  "bn": "রাখা",
+  "masdar": "وَضْعٌ"
+ },
+ {
+  "id": "qala",
+  "verb": "قَالَ",
+  "bab": "ضمة",
+  "type": "ajwaf",
+  "bn": "বলা",
+  "masdar": "قَوْلٌ"
+ },
+ {
+  "id": "baa",
+  "verb": "بَاعَ",
+  "bab": "كسرة",
+  "type": "ajwaf",
+  "bn": "বিক্রি করা",
+  "masdar": "بَيْعٌ"
+ },
+ {
+  "id": "khafa",
+  "verb": "خَافَ",
+  "bab": "فتحة",
+  "type": "ajwaf",
+  "bn": "ভয় পাওয়া",
+  "masdar": "خَوْفٌ"
+ },
+ {
+  "id": "daa",
+  "verb": "دَعَا",
+  "bab": "ضمة",
+  "type": "naqis",
+  "bn": "ডাকা/দোয়া করা",
+  "masdar": "دُعَاءٌ"
+ },
+ {
+  "id": "rama",
+  "verb": "رَمَى",
+  "bab": "كسرة",
+  "type": "naqis",
+  "bn": "নিক্ষেপ করা",
+  "masdar": "رَمْيٌ"
+ },
+ {
+  "id": "nasiya",
+  "verb": "نَسِيَ",
+  "bab": "فتحة",
+  "type": "naqis",
+  "bn": "ভুলে যাওয়া",
+  "masdar": "نِسْيَانٌ"
+ },
+ {
+  "id": "waqa",
+  "verb": "وَقَى",
+  "bab": "كسرة",
+  "type": "lafif",
+  "bn": "রক্ষা করা",
+  "masdar": "وِقَايَةٌ",
+  "sub": "লাফীফ মাফরূক"
+ },
+ {
+  "id": "tawa",
+  "verb": "طَوَى",
+  "bab": "كسرة",
+  "type": "lafif",
+  "bn": "ভাঁজ করা",
+  "masdar": "طَيٌّ",
+  "sub": "লাফীফ মাকরূন"
+ },
+ {
+  "id": "akrama",
+  "verb": "أَكْرَمَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "সম্মান করা",
+  "masdar": "إِكْرَامٌ",
+  "bab_mazid": "أَفْعَلَ"
+ },
+ {
+  "id": "allama",
+  "verb": "عَلَّمَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "শেখানো",
+  "masdar": "تَعْلِيمٌ",
+  "bab_mazid": "فَعَّلَ"
+ },
+ {
+  "id": "qatala",
+  "verb": "قَاتَلَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "যুদ্ধ করা",
+  "masdar": "قِتَالٌ / مُقَاتَلَةٌ",
+  "bab_mazid": "فَاعَلَ"
+ },
+ {
+  "id": "intalaqa",
+  "verb": "اِنْطَلَقَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "রওনা হওয়া",
+  "masdar": "اِنْطِلَاقٌ",
+  "bab_mazid": "اِنْفَعَلَ",
+  "intransitive": true
+ },
+ {
+  "id": "ijtamaa",
+  "verb": "اِجْتَمَعَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "একত্র হওয়া",
+  "masdar": "اِجْتِمَاعٌ",
+  "bab_mazid": "اِفْتَعَلَ",
+  "intransitive": true
+ },
+ {
+  "id": "istaghfara",
+  "verb": "اِسْتَغْفَرَ",
+  "bab": "كسرة",
+  "type": "mazid",
+  "bn": "ক্ষমা চাওয়া",
+  "masdar": "اِسْتِغْفَارٌ",
+  "bab_mazid": "اِسْتَفْعَلَ"
+ }
+]

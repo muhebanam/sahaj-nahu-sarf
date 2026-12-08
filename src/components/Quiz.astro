@@ -1,0 +1,72 @@
+---
+import { bn } from '../data/modules';
+import { arWrap } from '../lib/arabic';
+interface Q { q: string; options: string[]; answer: number; explain?: string }
+interface Props { items: Q[] }
+const { items } = Astro.props;
+const letters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'];
+---
+
+{items.length > 0 && (
+  <section class="quiz" data-quiz data-pagefind-ignore>
+    <h2>অনুশীলনী (MCQ)</h2>
+    <p>উত্তরে চাপ দিলেই সঙ্গে সঙ্গে সঠিক/ভুল ও ব্যাখ্যা দেখাবে। <span class="quiz-score" data-score></span></p>
+    {items.map((it, i) => (
+      <div class="q" data-answer={it.answer}>
+        <p class="qt">{bn(i + 1)}. <Fragment set:html={arWrap(it.q)} /></p>
+        <div class="opts">
+          {it.options.map((o, j) => (
+            <button type="button" class="opt" data-i={j}>
+              {letters[j]}) <Fragment set:html={arWrap(o)} />
+            </button>
+          ))}
+        </div>
+        <div class="fb" hidden data-explain={arWrap(it.explain || '')}></div>
+      </div>
+    ))}
+    <button type="button" class="btn secondary no-print" data-reset>আবার চেষ্টা করুন</button>
+  </section>
+)}
+
+<script>
+  import { bnNum } from '../lib/client';
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
+    const qs = [...quiz.querySelectorAll<HTMLElement>('.q')];
+    const score = quiz.querySelector('[data-score]')!;
+    const update = () => {
+      const answered = qs.filter((q) => q.dataset.done);
+      const right = answered.filter((q) => q.dataset.done === 'right').length;
+      score.textContent = answered.length ? `সঠিক: ${bnNum(right)}/${bnNum(qs.length)}` : '';
+    };
+    qs.forEach((q) => {
+      const ans = Number(q.dataset.answer);
+      const fb = q.querySelector<HTMLElement>('.fb')!;
+      q.querySelectorAll<HTMLButtonElement>('button.opt').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (q.dataset.done) return;
+          const i = Number(b.dataset.i);
+          const ok = i === ans;
+          q.dataset.done = ok ? 'right' : 'wrong';
+          q.querySelectorAll<HTMLButtonElement>('button.opt').forEach((x, k) => {
+            x.disabled = true;
+            if (k === ans) x.classList.add('right');
+          });
+          if (!ok) b.classList.add('wrong');
+          fb.hidden = false;
+          fb.className = 'fb ' + (ok ? 'right' : 'wrong');
+          fb.innerHTML = (ok ? '✅ সঠিক! ' : '❌ সঠিক হয়নি। ') + (fb.dataset.explain || '');
+          update();
+        });
+      });
+    });
+    quiz.querySelector('[data-reset]')?.addEventListener('click', () => {
+      qs.forEach((q) => {
+        delete q.dataset.done;
+        const fb = q.querySelector<HTMLElement>('.fb')!;
+        fb.hidden = true;
+        q.querySelectorAll<HTMLButtonElement>('button.opt').forEach((x) => { x.disabled = false; x.classList.remove('right', 'wrong'); });
+      });
+      update();
+    });
+  });
+</script>

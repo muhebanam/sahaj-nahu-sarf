@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { GLOSSARY } from '../data/glossary';
+import { u } from '../lib/url';
+import { normalizeArabic, searchTokens } from '../lib/arabic';
+import { bn } from '../data/modules';
+
+const lessons = new Map((await getCollection('lessons')).map((l) => [l.id, l.data.title]));
+const terms = [...GLOSSARY].sort((a, b) => normalizeArabic(a.ar).replace(/^ال/, '').localeCompare(normalizeArabic(b.ar).replace(/^ال/, ''), 'ar'));
+---
+
+<Base title="পরিভাষা অভিধান (মুসতালাহাত)" active="glossary">
+  <div data-pagefind-body data-pagefind-meta="summary:পাঠে ব্যবহৃত আরবি পরিভাষার সহজ বাংলা অর্থ">
+    <h1 data-pagefind-meta="title:পরিভাষা অভিধান (মুসতালাহাত)">পরিভাষা অভিধান <span class="ar" lang="ar" dir="rtl">(الْمُصْطَلَحَاتُ)</span></h1>
+    <p>পাঠে ব্যবহৃত আরবি পরিভাষার সহজ বাংলা অর্থ। মোট {bn(terms.length)}টি শব্দ। নিচের বাক্সে আরবি (হারাকাত ছাড়াও) বা বাংলায় লিখে ছাঁকুন।</p>
+    <div class="search" data-pagefind-ignore>
+      <input id="gl-filter" type="search" placeholder="যেমন: ضمير, ফায়েল, হামযা" aria-label="পরিভাষা ছাঁকুন" />
+    </div>
+    <div class="gl-list" style="margin-top:14px">
+      {terms.map((t) => (
+        <div class="term" data-key={`${normalizeArabic(t.ar)} ${t.bn} ${t.def}`.toLowerCase()}>
+          <span class="ar" lang="ar" dir="rtl">{t.ar}</span>
+          <span class="tr">{t.bn}</span>
+          <p>{t.def}</p>
+          <div class="refs">
+            পাঠ:{' '}
+            {t.lessons.map((id, i) => (
+              <>
+                {i > 0 && '، '}
+                {lessons.has(id) ? <a href={u(`/lesson/${id}/`)}>{lessons.get(id)}</a> : id}
+              </>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div hidden>{searchTokens(terms.map((t) => t.ar).join(' '))}</div>
+  </div>
+</Base>
+
+<script>
+  import { normalizeArabic } from '../lib/arabic';
+  const input = document.getElementById('gl-filter') as HTMLInputElement;
+  input?.addEventListener('input', () => {
+    const q = normalizeArabic(input.value.trim()).toLowerCase();
+    document.querySelectorAll<HTMLElement>('.term').forEach((el) => {
+      el.hidden = !!q && !el.dataset.key!.includes(q);
+    });
+  });
+</script>

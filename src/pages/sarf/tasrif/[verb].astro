@@ -1,0 +1,128 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { VERBS, PRONOUNS_AR, PRONOUNS_BN, GROUP_START, TENSE_LABEL, typeOf, type Verb, type TenseKey } from '../../../data/tasrif';
+import { u } from '../../../lib/url';
+import { searchTokens } from '../../../lib/arabic';
+
+export function getStaticPaths() {
+  return VERBS.map((v, i) => ({ params: { verb: v.id }, props: { v, prev: VERBS[i - 1], next: VERBS[i + 1] } }));
+}
+const { v, prev, next } = Astro.props as { v: Verb; prev?: Verb; next?: Verb };
+const t = typeOf(v.type);
+const fixed = new Map(v.notes.filter((n) => n.index !== null && n.index !== undefined).map((n) => [`${n.field}:${n.index}`, n]));
+const fieldFixed = new Map(v.notes.filter((n) => n.index === null || n.index === undefined).map((n) => [n.field, n]));
+const cell = (k: TenseKey, i: number) => {
+  const f = v.tables[k][i];
+  const n = fixed.get(`${k}:${i}`);
+  return { f, cls: ['form', n ? 'fixed' : '', f ? '' : 'empty'].filter(Boolean).join(' '), title: n ? `সংশোধিত — qutrub: ${n.qutrub}` : undefined };
+};
+const active: TenseKey[] = ['madi', 'mudari', 'amr'];
+const passive: TenseKey[] = ['madi_majhul', 'mudari_majhul'];
+const rows = PRONOUNS_AR.map((p, i) => ({ i, p, b: PRONOUNS_BN[i] }));
+const allForms = Object.values(v.tables).flat().join(' ') + ` ${v.masdar} ${v.fail || ''} ${v.maful || ''}`;
+const tokens = searchTokens(allForms);
+const title = `${v.verb} – ${v.tables.mudari[0]} (${v.bn})`;
+---
+
+<Base title={`তাসরীফ: ${title}`} active="sarf" description={`${v.verb} ফে'লের পূর্ণ গারদান (মাযী, মুযারি', আমর, মাজহূল)।`}>
+  <article data-pagefind-body data-pagefind-meta={`summary:${t.bn} · ${v.bn} — পূর্ণ গারদান (মাযী, মুযারি', আমর, মাজহূল)`}>
+    <div class="crumb" data-pagefind-ignore><a href={u('/sarf/')}>ইলমুস সরফ</a> › <a href={u('/sarf/tasrif/')}>তাসরীফ</a> › {t.bn}</div>
+    <h1 class="lesson-head" data-pagefind-meta={`title:তাসরীফ: ${title}`}>
+      <span class="ar" lang="ar" dir="rtl" style="display:block;color:var(--blue);font-size:1.6em;line-height:1.6">{v.verb} – {v.tables.mudari[0]}</span>
+      {v.bn}
+    </h1>
+    <span class="badge draft">খসড়া</span> <small>স্বয়ংক্রিয়ভাবে তৈরি, উস্তায দ্বারা যাচাই প্রয়োজন</small>
+
+    <div class="toolbar" data-pagefind-ignore>
+      <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
+      <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+    </div>
+
+    <div class="verb-meta">
+      <div><b>ধরন</b>{t.bn} <span class="ar" lang="ar" dir="rtl">({t.ar})</span>{v.sub && <> · {v.sub}</>}</div>
+      {v.bab_mazid ? <div><b>বাব (ওযন)</b><span class="ar" lang="ar" dir="rtl">{v.bab_mazid}</span></div>
+        : <div><b>মাযী – মুযারি'</b><span class="ar" lang="ar" dir="rtl">{v.verb} – {v.tables.mudari[0]}</span></div>}
+      <div><b>মাসদার</b><span class="ar" lang="ar" dir="rtl">{v.masdar}</span></div>
+      <div class={fieldFixed.has('fail') ? 'fixed-meta' : ''}><b>ইসমুল ফায়েল{fieldFixed.has('fail') ? ' *' : ''}</b>{v.fail ? <span class="ar" lang="ar" dir="rtl">{v.fail}</span> : '—'}</div>
+      <div><b>ইসমুল মাফউল{fieldFixed.has('maful') ? ' *' : ''}</b>{v.maful ? <span class="ar" lang="ar" dir="rtl">{v.maful}</span> : <small>নেই (লাযিম)</small>}</div>
+    </div>
+
+    <section class="tasrif-block">
+      <h2>মা'লূম (কর্তৃবাচ্য)</h2>
+      <div class="table-wrap">
+        <table class="tasrif" lang="ar">
+          <thead><tr><th>সর্বনাম</th>{active.map((k) => <th>{TENSE_LABEL[k].bn}<br /><span class="ar" lang="ar">{TENSE_LABEL[k].ar}</span></th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class={GROUP_START.has(r.i) && r.i ? 'grp' : ''}>
+                <th class="pr" scope="row"><span class="ar">{r.p}</span><small>{r.b}</small></th>
+                {active.map((k) => { const c = cell(k, r.i); return <td class={c.cls} title={c.title}>{c.f || '—'}</td>; })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tasrif-block">
+      <h2>মাজহূল (কর্মবাচ্য)</h2>
+      {v.intransitive ? (
+        <>
+          <p class="lazim-note">এটি <b>লাযিম</b> (অকর্মক) ফে'ল। লাযিম ফে'লের মাজহূল সাধারণত শুধু <span class="ar" lang="ar" dir="rtl">هُوَ</span>-রূপে, জার-মাজরূর বা যরফের সঙ্গে আসে। তাই কেবল সেই রূপটি দেখানো হলো।</p>
+          <div class="table-wrap">
+            <table class="tasrif" lang="ar">
+              <thead><tr><th>সর্বনাম</th>{passive.map((k) => <th>{TENSE_LABEL[k].bn}</th>)}</tr></thead>
+              <tbody><tr><th class="pr" scope="row"><span class="ar">هُوَ</span><small>সে (পুং)</small></th>{passive.map((k) => { const c = cell(k, 0); return <td class={c.cls}>{c.f}</td>; })}</tr></tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <div class="table-wrap">
+          <table class="tasrif" lang="ar">
+            <thead><tr><th>সর্বনাম</th>{passive.map((k) => <th>{TENSE_LABEL[k].bn}<br /><span class="ar" lang="ar">{TENSE_LABEL[k].ar}</span></th>)}</tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr class={GROUP_START.has(r.i) && r.i ? 'grp' : ''}>
+                  <th class="pr" scope="row"><span class="ar">{r.p}</span><small>{r.b}</small></th>
+                  {passive.map((k) => { const c = cell(k, r.i); return <td class={c.cls} title={c.title}>{c.f || '—'}</td>; })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+
+    {v.notes.length > 0 && (
+      <section>
+        <h2>সংশোধন (*)</h2>
+        <p class="credit">স্বয়ংক্রিয় ফলাফলে নিচের ঘরগুলো হাতে বদলানো হয়েছে:</p>
+        <ul class="fix-list">
+          {v.notes.filter((n, i, a) => a.findIndex((m) => m.why === n.why && m.field === n.field) === i).map((n) => (
+            <li>
+              <b>{n.field in TENSE_LABEL ? TENSE_LABEL[n.field as TenseKey].bn : n.field === 'fail' ? 'ইসমুল ফায়েল' : 'ইসমুল মাফউল'}</b>:
+              {n.qutrub ? <> <span class="ar" lang="ar" dir="rtl">{n.qutrub}</span> →</> : ' (তৈরি হয়নি) →'} {n.fixed ? <span class="ar" lang="ar" dir="rtl">{n.fixed}</span> : 'বাদ'} — {n.why}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="source">
+      ⚙️ গারদান তৈরি: <a href="https://github.com/linuxscout/qutrub" rel="noopener">Qutrub (قطرب)</a>, Taha Zerrouki, GPL — শুধু তৈরি হওয়া ডেটা ব্যবহৃত, সংশোধনসহ।
+      হামযাতুল ওয়াসলের ওপর হারাকাত (যেমন <span class="ar" lang="ar" dir="rtl">اُكْتُبْ</span>) শুধু উচ্চারণ বোঝাতে দেওয়া; ছাপা বইয়ে সাধারণত থাকে না।
+    </p>
+    <div hidden data-pagefind-weight="2">{tokens}</div>
+  </article>
+
+  <nav class="lesson-nav verb-nav" aria-label="ফে'ল নেভিগেশন">
+    {prev ? <a class="btn secondary" href={u(`/sarf/tasrif/${prev.id}/`)}>← <span class="ar" lang="ar" dir="rtl">{prev.verb}</span></a> : <span />}
+    <a class="btn secondary" href={u('/sarf/tasrif/')}>সব ফে'ল</a>
+    {next ? <a class="btn" href={u(`/sarf/tasrif/${next.id}/`)}><span class="ar" lang="ar" dir="rtl">{next.verb}</span> →</a> : <span />}
+  </nav>
+</Base>
+
+<script>
+  import { initHarakatToggle } from '../../../lib/client';
+  initHarakatToggle();
+</script>

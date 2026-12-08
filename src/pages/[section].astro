@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS, MODULES, bn, type SectionId } from '../data/modules';
+import { u } from '../lib/url';
+import { arWrap } from '../lib/arabic';
+
+export function getStaticPaths() {
+  return (Object.keys(SECTIONS) as SectionId[]).map((section) => ({ params: { section } }));
+}
+const section = Astro.params.section as SectionId;
+const s = SECTIONS[section];
+const all = await getCollection('lessons');
+const lessons = all.filter((l) => l.data.section === section);
+const byId = new Map(all.map((l) => [l.id, l]));
+const modules = MODULES.filter((m) => m.section === section).map((m) => {
+  const linked = new Set(m.topics.map((t) => t.lesson).filter(Boolean));
+  // মডিউল-তালিকায় নেই এমন পাঠও দেখানো হবে
+  const extra = lessons
+    .filter((l) => l.data.module === m.n && !linked.has(l.id))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((l) => ({ title: l.data.title, lesson: l.id }));
+  return { ...m, topics: [...m.topics, ...extra] };
+});
+---
+
+<Base title={s.title} active={section}>
+  <h1><span class="ar" lang="ar" dir="rtl" style={`color:var(--${s.color})`}>{s.titleAr}</span> — {s.title}</h1>
+  {section === 'sarf' && (
+    <a class="tool-banner" href={u('/sarf/tasrif/')}>
+      <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
+      <span><b>তাসরীফ (গারদান) টেবিল</b><br /><small>প্রচলিত ফে'লের পূর্ণ গারদান, হারাকাতসহ</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  )}
+  <p>{s.desc} বইয়ের পৃষ্ঠা {s.pages}। পাঠ শেষ হলে পাশের বৃত্তে চাপ দিয়ে ✓ দিন — অগ্রগতি এই ব্রাউজারেই সংরক্ষিত থাকবে।</p>
+
+  {modules.map((m) => (
+    <section class={`module c-${s.color}`}>
+      <header>
+        <b>মডিউল {bn(m.n)}</b>
+        <span>{m.title}</span>
+        <small>পৃ. {m.pages}</small>
+      </header>
+      <ol>
+        {m.topics.map((t) => {
+          const l = t.lesson ? byId.get(t.lesson) : undefined;
+          return l ? (
+            <li>
+              <button class="check" type="button" data-done-btn={l.id} aria-pressed="false" aria-label={`${l.data.title} সম্পন্ন`}>✓</button>
+              <a href={u(`/lesson/${l.id}/`)}>
+                {l.data.title} <span class="ar" lang="ar" dir="rtl">({l.data.titleAr})</span>
+              </a>
+              <span class={`badge ${l.data.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{l.data.status}</span>
+            </li>
+          ) : (
+            <li>
+              <button class="check" type="button" disabled aria-hidden="true" tabindex="-1">✓</button>
+              <span class="soon"><Fragment set:html={arWrap(t.title)} /><em>শীঘ্রই আসছে</em></span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { initCheckButtons } from '../lib/client';
+  initCheckButtons();
+</script>

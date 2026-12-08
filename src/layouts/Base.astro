@@ -1,0 +1,79 @@
+---
+import '@fontsource/hind-siliguri/400.css';
+import '@fontsource/hind-siliguri/600.css';
+import '@fontsource/hind-siliguri/700.css';
+import '@fontsource/amiri/400.css';
+import '@fontsource/amiri/700.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { u } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+}
+const { title, description = 'সহজ বাংলায় আরবি নাহু, সরফ ও ইমলা — আল-মুলাখখাস ফিন নাহু ওয়াস সরফ বইয়ের ক্রম অনুসারে, সম্পূর্ণ বিনামূল্যে।', active = '' } = Astro.props;
+const fullTitle = title ? `${title} | সহজ নাহু-সরফ` : 'সহজ নাহু-সরফ';
+const links = [
+  { href: u('/'), label: 'হোম', id: 'home' },
+  { href: u('/nahw/'), label: 'নাহু', id: 'nahw' },
+  { href: u('/sarf/'), label: 'সরফ', id: 'sarf' },
+  { href: u('/imla/'), label: 'ইমলা', id: 'imla' },
+  { href: u('/glossary/'), label: 'পরিভাষা', id: 'glossary' },
+];
+---
+
+<!doctype html>
+<html lang="bn" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1e5fa8" />
+    <link rel="manifest" href={u('/manifest.webmanifest')} />
+    <link rel="icon" href={u('/icons/icon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={u('/icons/icon-192.png')} />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('sns-theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={u('/')}><Logo /> সহজ নাহু-সরফ</a>
+        <span class="spacer"></span>
+        <nav class="nav" aria-label="প্রধান মেনু">
+          {links.map((l) => <a href={l.href} aria-current={active === l.id ? 'page' : undefined}>{l.label}</a>)}
+        </nav>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="ডার্ক মোড চালু/বন্ধ" title="ডার্ক মোড">🌙</button>
+      </div>
+      <nav class="mobile-nav" aria-label="মোবাইল মেনু">
+        {links.map((l) => <a href={l.href} aria-current={active === l.id ? 'page' : undefined}>{l.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>সহজ নাহু-সরফ — সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত, লগইন ছাড়া। বিন্যাস: <span class="ar" lang="ar">«الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ»</span> (উস্তায মাজদী হাজ্জাজ)।</p>
+        <p>ব্যাখ্যাগুলো নিজস্ব ভাষায় লেখা; "খসড়া" চিহ্নিত পাঠ এখনো উস্তাযের যাচাইয়ের অপেক্ষায়।</p>
+      </div>
+    </footer>
+    <script>
+      import { initTheme, registerSW } from '../lib/client';
+      initTheme();
+      registerSW();
+    </script>
+  </body>
+</html>

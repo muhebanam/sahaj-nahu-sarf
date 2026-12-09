@@ -64,7 +64,7 @@ export function initCheckButtons() {
 const TASHKEEL = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const originals = new WeakMap<Text, string>();
 
-function applyHarakat(root: Element, show: boolean) {
+export function applyHarakat(root: Element, show: boolean) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let n: Node | null;
   while ((n = walker.nextNode())) {
@@ -79,6 +79,10 @@ function applyHarakat(root: Element, show: boolean) {
     }
     TASHKEEL.lastIndex = 0;
   }
+}
+
+export function isHarakatShown(): boolean {
+  try { return localStorage.getItem('sns-harakat') !== 'off'; } catch { return true; }
 }
 
 export function initHarakatToggle() {

@@ -237,7 +237,21 @@ h3 { font-size: 1.1rem; color: var(--blue); }
 .tashjir > ul > li > ul > li > ul > li > ul > li > .node { color: var(--red); }
 .tashjir > ul > li > ul > li > ul > li > ul > li > ul > li > .node { color: var(--text); }
 .tashjir strong { color: var(--gold); }
-.tashjir-tools { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+.tashjir li li.has-kids > .node { cursor: pointer; user-select: none; }
+.tashjir li li.has-kids > .node:hover { opacity: .88; }
+.tashjir li li.has-kids.is-collapsed > ul { display: none; }
+.tashjir li li.has-kids.is-collapsed > .node::after {
+  content: ' +' attr(data-kids);
+  display: inline-block; margin-inline-start: 6px; padding: 0 7px;
+  font-size: .75rem; font-weight: 600; border-radius: 99px;
+  background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue);
+  vertical-align: middle;
+}
+.tashjir-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.tashjir-tools .mm-btn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+.master-tashjir .done-mark.is-done { color: var(--green); font-weight: 700; }
+.master-tashjir a { text-decoration: none; font-weight: 600; }
+.master-tashjir a:hover { text-decoration: underline; }
 
 /* ---------- কুইজ ---------- */
 .quiz { margin-top: 26px; }
@@ -270,23 +284,64 @@ h3 { font-size: 1.1rem; color: var(--blue); }
 .mm-overlay[hidden] { display: none; }
 .mm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .mm-bar .spacer { flex: 1; }
-.mm-bar .icon-btn { min-width: 40px; }
-.mm-hint { font-size: .8rem; color: var(--muted); flex-basis: 100%; order: 9; }
-@media (min-width: 760px) { .mm-hint { flex-basis: auto; order: 0; } }
+.mm-bar .icon-btn { min-width: 36px; height: 34px; padding: 0 9px; font-size: .85rem; }
+.mm-title { font-size: .95rem; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-group { display: inline-flex; align-items: center; gap: 4px; }
+.mm-lvl { font-size: .82rem; font-weight: 700; min-width: 26px; text-align: center; color: var(--blue); }
+.mm-search { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 210px; max-width: 320px; }
+.mm-search input {
+  width: 100%; min-width: 120px; height: 34px; padding: 0 10px; border-radius: 9px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: .88rem;
+}
+.mm-search input:focus { outline: none; border-color: var(--blue); }
+.mm-match-count { font-size: .8rem; color: var(--muted); white-space: nowrap; }
 .mm-stage { flex: 1; min-height: 0; position: relative; }
-.mm-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+.mm-svg { width: 100%; height: 100%; display: block; touch-action: none; --mm-scale: 1; }
 /* আরবি গাছ: মূল ডান দিকে, শাখা বাম দিকে — পুরো ছবি আয়নার মতো উল্টে, প্রতিটি লেখা আবার সোজা করা হয় */
 .mm-stage.rtl .mm-svg { transform: scaleX(-1); }
 .mm-stage.rtl .markmap-foreign > div > div { transform: scaleX(-1); }
 .mm-svg.markmap {
-  --markmap-font: 400 17px/1.75 var(--font-bn);
+  --markmap-font: 400 calc(17px * var(--mm-scale)) / 1.75 var(--font-bn);
   --markmap-text-color: var(--text);
   --markmap-circle-open-bg: var(--card);
   color: var(--text);
 }
+.mm-node { white-space: normal; cursor: pointer; display: inline-block; padding: 1px 4px; border-radius: 6px; transition: filter .2s, background .2s; }
 .mm-node .ar { font-family: var(--font-ar); font-size: 1.15em; }
-.mm-node { white-space: normal; }
-.tashjir-tools .mm-btn { font-weight: 600; }
+.mm-node .d { color: var(--muted); }
+.mm-node[data-root="1"] { font-weight: 700; color: var(--red); }
+.mm-node[data-depth="1"] { font-weight: 700; color: var(--blue); }
+.mm-node.is-match { background: var(--gold-soft); outline: 1.5px solid var(--gold); }
+.mm-node.is-current { background: var(--blue-soft); outline: 2px solid var(--blue); }
+
+/* মুখস্থ যাচাই (Active Recall) মোড */
+.mm-overlay.is-recall .mm-node[data-leaf="1"]:not(.is-revealed),
+.mm-overlay.is-recall .mm-node:not([data-root="1"]):not(.is-revealed) .d {
+  filter: blur(6px);
+  user-select: none;
+}
+.mm-overlay.is-recall .mm-node[data-leaf="1"]:not(.is-revealed):hover,
+.mm-overlay.is-recall .mm-node:not([data-root="1"]):not(.is-revealed):hover .d {
+  filter: blur(3px);
+}
+
+/* নিচের স্ট্যাটাস ও ব্রেডক্রাম্ব বার */
+.mm-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 12px; border-top: 1px solid var(--line); background: var(--surface); font-size: .84rem;
+}
+.mm-crumb-wrap { display: flex; align-items: center; gap: 8px; position: relative; min-width: 0; flex: 1; }
+.mm-crumb { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-gloss-btn { height: 28px !important; font-size: .8rem !important; background: var(--green-soft) !important; border-color: var(--green) !important; color: var(--green) !important; flex: none; }
+.mm-glossary-pop {
+  position: absolute; bottom: 38px; inset-inline-start: 0; z-index: 10; max-width: 360px;
+  background: var(--card); border: 1.5px solid var(--green); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow);
+}
+.mm-glossary-pop p { margin: 4px 0 0; font-size: .88rem; }
+.mm-recall-info { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--blue); }
+.mm-recall-info .icon-btn { height: 28px; font-size: .8rem; }
+.mm-kbd-hint { color: var(--muted); display: none; }
+@media (min-width: 860px) { .mm-kbd-hint { display: inline; } }
 
 /* ---------- তাসরীফ (গারদান) ---------- */
 .tasrif-filter { width: 100%; font: inherit; font-size: 1.05rem; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); margin: 8px 0 4px; }
@@ -331,6 +386,8 @@ table.tasrif td.empty { color: var(--muted); }
   body { font-size: 12pt; background: #fff; color: #000; }
   main { padding: 0; }
   .tashjir > ul > li > ul { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .tashjir li li.has-kids.is-collapsed > ul { display: block !important; }
+  .tashjir li li.has-kids.is-collapsed > .node::after { display: none !important; }
   .tashjir, .q, .module, .table-wrap { break-inside: avoid; }
   .q button.opt { border: 1px solid #999; background: #fff; }
   a { color: #000; text-decoration: none; }

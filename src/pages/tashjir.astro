@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS, MODULES, bn, type SectionId } from '../data/modules';
+import { u } from '../lib/url';
+
+const lessons = await getCollection('lessons');
+const readyMap = new Map(lessons.map((l) => [l.id, l]));
+const totalTopics = MODULES.reduce((s, m) => s + m.topics.length, 0);
+const sectionOrder: SectionId[] = ['nahw', 'sarf', 'imla'];
+---
+
+<Base
+  title="মহা-তাশজীর (সম্পূর্ণ কোর্স-ম্যাপ)"
+  description="ইলমুন নাহু, ইলমুস সরফ ও ইমলার ১০টি মডিউল ও সব পাঠের ইন্টারঅ্যাক্টিভ গাছ-চিত্র।"
+  active="tashjir"
+>
+  <header class="lesson-head">
+    <div class="crumb"><a href={u('/')}>হোম</a> › মহা-তাশজীর</div>
+    <h1>
+      <span class="ar" lang="ar" dir="rtl">التَّشْجِيرُ الْعَامُّ</span>
+      সম্পূর্ণ কোর্স-ম্যাপ (মহা-তাশজীর)
+    </h1>
+    <p style="margin:.4em 0 0;color:var(--muted)">
+      মোট {bn(MODULES.length)}টি মডিউল · {bn(totalTopics)}টি বিষয় · প্রস্তুত পাঠ: {bn(lessons.length)}টি। যেকোনো প্রস্তুত পাঠে ক্লিক করে সরাসরি পড়ুন অথবা <b>ইন্টারঅ্যাক্টিভ ভিউ</b> খুলুন।
+    </p>
+  </header>
+
+  <div class="tashjir-tools" style="margin-top:12px" id="master-tools">
+    <button type="button" class="icon-btn mm-btn" id="master-mm-btn">🌳 ইন্টারঅ্যাক্টিভ ভিউ</button>
+    <button type="button" class="icon-btn" id="master-fold-btn">▾ সব ভাঁজ</button>
+  </div>
+
+  <div class="tashjir master-tashjir" id="master-tashjir" dir="rtl">
+    <ul>
+      <li class="has-kids" data-kids={bn(sectionOrder.length)}>
+        <div class="node" dir="rtl">
+          <span class="t" dir="auto"><span class="ar" lang="ar" dir="rtl">سَهْلُ النَّحْوِ وَالصَّرْفِ</span></span>
+          <span class="sep"> — </span>
+          <span class="d" dir="auto">সহজ নাহু-সরফ (৩ বিভাগ, ১০ মডিউল)</span>
+        </div>
+        <ul>
+          {sectionOrder.map((secId, si) => {
+            const sec = SECTIONS[secId];
+            const mods = MODULES.filter((m) => m.section === secId);
+            return (
+              <li class="has-kids" data-kids={bn(mods.length)}>
+                <div class="node" dir="rtl">
+                  <span class="t" dir="auto"><span class="ar" lang="ar" dir="rtl">{sec.titleAr}</span></span>
+                  <span class="sep"> — </span>
+                  <span class="d" dir="auto">{bn(si + 1)}. {sec.title} (পৃ. {sec.pages})</span>
+                </div>
+                <ul>
+                  {mods.map((m) => (
+                    <li class="has-kids" data-kids={bn(m.topics.length)}>
+                      <div class="node" dir="ltr">
+                        <span class="t" dir="auto">মডিউল {bn(m.n)}: {m.title}</span>
+                        <span class="sep"> — </span>
+                        <span class="d" dir="auto">পৃ. {m.pages}</span>
+                      </div>
+                      <ul>
+                        {m.topics.map((tp) => {
+                          const doc = tp.lesson ? readyMap.get(tp.lesson) : undefined;
+                          return (
+                            <li>
+                              <div class="node" dir="ltr">
+                                {doc ? (
+                                  <span class="t" dir="auto">
+                                    <a href={u(`/lesson/${doc.id}/`)}>{tp.title}</a>
+                                    <span class="done-mark" data-slug={doc.id}></span>
+                                  </span>
+                                ) : (
+                                  <span class="t" dir="auto">{tp.title}</span>
+                                )}
+                                {!doc && (
+                                  <>
+                                    <span class="sep"> — </span>
+                                    <span class="d" dir="auto">শীঘ্রই আসছে</span>
+                                  </>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </li>
+    </ul>
+  </div>
+</Base>
+
+<script>
+  import { getDone } from '../lib/client';
+
+  const tree = document.getElementById('master-tashjir');
+  const mmBtn = document.getElementById('master-mm-btn') as HTMLButtonElement | null;
+  const foldBtn = document.getElementById('master-fold-btn') as HTMLButtonElement | null;
+
+  // সম্পন্ন পাঠের টিক চিহ্ন দেখানো
+  const syncDone = () => {
+    const done = new Set(getDone());
+    document.querySelectorAll<HTMLElement>('.done-mark[data-slug]').forEach((el) => {
+      const ok = done.has(el.dataset.slug!);
+      el.textContent = ok ? ' ✓' : '';
+      el.classList.toggle('is-done', ok);
+    });
+  };
+  syncDone();
+  document.addEventListener('sns-progress', syncDone);
+
+  if (tree) {
+    const collapsibles = [...tree.querySelectorAll<HTMLElement>('li li.has-kids')];
+    collapsibles.forEach((li) => {
+      const node = li.querySelector<HTMLElement>(':scope > .node');
+      if (!node) return;
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-expanded', 'true');
+      const toggle = (e: Event) => {
+        if ((e.target as HTMLElement).closest('a')) return;
+        const collapsed = li.classList.toggle('is-collapsed');
+        node.setAttribute('aria-expanded', String(!collapsed));
+      };
+      node.addEventListener('click', toggle);
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); }
+      });
+    });
+
+    foldBtn?.addEventListener('click', () => {
+      const anyOpen = collapsibles.some((li) => !li.classList.contains('is-collapsed'));
+      collapsibles.forEach((li) => {
+        li.classList.toggle('is-collapsed', anyOpen);
+        li.querySelector(':scope > .node')?.setAttribute('aria-expanded', String(!anyOpen));
+      });
+      foldBtn.textContent = anyOpen ? '▸ সব খোলো' : '▾ সব ভাঁজ';
+    });
+
+    mmBtn?.addEventListener('click', async () => {
+      mmBtn.disabled = true;
+      const old = mmBtn.textContent;
+      mmBtn.textContent = '⏳ লোড হচ্ছে…';
+      try {
+        const { openMarkmap } = await import('../lib/markmap-view');
+        await openMarkmap(tree, mmBtn, { title: 'সম্পূর্ণ কোর্স-ম্যাপ (মহা-তাশজীর)' });
+      } catch (e) {
+        alert('ইন্টারঅ্যাক্টিভ ভিউ লোড করা যায়নি।');
+        console.error(e);
+      } finally {
+        mmBtn.disabled = false;
+        mmBtn.textContent = old;
+      }
+    });
+  }
+</script>

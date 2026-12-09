@@ -106,7 +106,17 @@ function treeify(node) {
       { type: 'element', tagName: 'div', properties: { className: ['node'], dir }, children: kids },
       ...rest,
     ];
-    if (rest.length) node.properties = { ...(node.properties || {}), className: ['has-kids'] };
+    if (rest.length) {
+      const kidCount = rest.reduce(
+        (sum, r) => sum + (r.children ? r.children.filter((c) => c.type === 'element' && c.tagName === 'li').length : 0),
+        0,
+      );
+      node.properties = {
+        ...(node.properties || {}),
+        className: ['has-kids'],
+        ...(kidCount ? { 'data-kids': String(kidCount) } : {}),
+      };
+    }
   }
   for (const ch of node.children) treeify(ch);
 }

@@ -73,32 +73,79 @@ const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => 
   import { initCheckButtons, initHarakatToggle } from '../../lib/client';
   initCheckButtons();
   initHarakatToggle();
-  // প্রতিটি তাশজীরের নিচে: "ইন্টারঅ্যাক্টিভ ভিউ" (markmap) ও "পূর্ণ পর্দা" বোতাম
+  const lessonTitle = document.querySelector('h1')?.textContent?.trim() || 'তাশজীর';
+  // প্রতিটি তাশজীরের নিচে: "ইন্টারঅ্যাক্টিভ ভিউ", "মুখস্থ যাচাই", "সব ভাঁজ/খোলো" ও "পূর্ণ পর্দা" বোতাম
   document.querySelectorAll<HTMLElement>('.tashjir').forEach((t) => {
+    // কার্ড ভিউতে শাখা ভাঁজ/খোলা (স্তর ২ ও তার নিচের .has-kids)
+    const collapsibles = [...t.querySelectorAll<HTMLElement>('li li.has-kids')];
+    collapsibles.forEach((li) => {
+      const node = li.querySelector<HTMLElement>(':scope > .node');
+      if (!node) return;
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-expanded', 'true');
+      const toggle = () => {
+        const collapsed = li.classList.toggle('is-collapsed');
+        node.setAttribute('aria-expanded', String(!collapsed));
+      };
+      node.addEventListener('click', toggle);
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+
     const tools = document.createElement('div');
     tools.className = 'tashjir-tools';
     tools.dataset.pagefindIgnore = '';
-    const mmBtn = document.createElement('button');
-    mmBtn.type = 'button';
-    mmBtn.className = 'icon-btn mm-btn';
-    mmBtn.textContent = '🌳 ইন্টারঅ্যাক্টিভ ভিউ';
-    mmBtn.title = 'শাখা খোলা-বন্ধ ও জুম করা যায় এমন গাছ-চিত্র';
-    mmBtn.addEventListener('click', async () => {
-      mmBtn.disabled = true;
-      const old = mmBtn.textContent;
-      mmBtn.textContent = '⏳ লোড হচ্ছে…';
+
+    const openView = async (btn: HTMLButtonElement, recall = false) => {
+      btn.disabled = true;
+      const old = btn.textContent;
+      btn.textContent = '⏳ লোড হচ্ছে…';
       try {
         const { openMarkmap } = await import('../../lib/markmap-view');
-        await openMarkmap(t, mmBtn);
+        await openMarkmap(t, btn, { recall, title: lessonTitle });
       } catch (e) {
         alert('ইন্টারঅ্যাক্টিভ ভিউ লোড করা যায়নি। সাধারণ গাছ-চিত্রটি দেখুন।');
         console.error(e);
       } finally {
-        mmBtn.disabled = false;
-        mmBtn.textContent = old;
+        btn.disabled = false;
+        btn.textContent = old;
       }
-    });
-    tools.append(mmBtn);
+    };
+
+    const mmBtn = document.createElement('button');
+    mmBtn.type = 'button';
+    mmBtn.className = 'icon-btn mm-btn';
+    mmBtn.textContent = '🌳 ইন্টারঅ্যাক্টিভ ভিউ';
+    mmBtn.title = 'শাখা খোলা-বন্ধ, সার্চ, জুম ও ডাউনলোডযোগ্য গাছ-চিত্র';
+    mmBtn.addEventListener('click', () => openView(mmBtn, false));
+
+    const recBtn = document.createElement('button');
+    recBtn.type = 'button';
+    recBtn.className = 'icon-btn';
+    recBtn.textContent = '🧠 মুখস্থ যাচাই';
+    recBtn.title = 'উদাহরণ ও ব্যাখ্যা লুকিয়ে নিজেকে যাচাই করুন';
+    recBtn.addEventListener('click', () => openView(recBtn, true));
+
+    tools.append(mmBtn, recBtn);
+
+    if (collapsibles.length) {
+      const foldBtn = document.createElement('button');
+      foldBtn.type = 'button';
+      foldBtn.className = 'icon-btn';
+      foldBtn.textContent = '▾ সব ভাঁজ';
+      foldBtn.addEventListener('click', () => {
+        const anyOpen = collapsibles.some((li) => !li.classList.contains('is-collapsed'));
+        collapsibles.forEach((li) => {
+          li.classList.toggle('is-collapsed', anyOpen);
+          li.querySelector(':scope > .node')?.setAttribute('aria-expanded', String(!anyOpen));
+        });
+        foldBtn.textContent = anyOpen ? '▸ সব খোলো' : '▾ সব ভাঁজ';
+      });
+      tools.append(foldBtn);
+    }
+
     if (document.fullscreenEnabled) {
       const b = document.createElement('button');
       b.type = 'button';

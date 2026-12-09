@@ -4,7 +4,7 @@ titleAr: "الضَّمَائِرُ"
 module: 1
 section: nahw
 order: 4
-bookPage: "১১–১২"
+bookPage: "৫–৬"
 status: "খসড়া"
 summary: "দামীর কী, বারিয ও মুস্তাতির, মুনফাসিল ও মুত্তাসিল, এবং কোন দামীর কোন মাহাল্লে বসে।"
 quiz:

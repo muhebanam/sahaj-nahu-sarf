@@ -84,13 +84,14 @@ const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => 
       node.setAttribute('role', 'button');
       node.setAttribute('tabindex', '0');
       node.setAttribute('aria-expanded', 'true');
-      const toggle = () => {
+      const toggle = (e) => {
+        if (e && e.target && e.target.closest('a')) return;
         const collapsed = li.classList.toggle('is-collapsed');
         node.setAttribute('aria-expanded', String(!collapsed));
       };
       node.addEventListener('click', toggle);
       node.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); }
       });
     });
 

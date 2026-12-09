@@ -4,7 +4,7 @@ titleAr: "الْأَسْمَاءُ الْخَمْسَةُ"
 module: 1
 section: nahw
 order: 6
-bookPage: "১৪"
+bookPage: "৯"
 status: "খসড়া"
 summary: "أَبٌ، أَخٌ، حَمٌ، فَمٌ، ذُو — শর্ত পূরণ হলে রফ'-এ ওয়াও, নসব-এ আলিফ, জর-এ ইয়া।"
 quiz:

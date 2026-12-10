@@ -21,66 +21,129 @@ const d = lesson.data;
 const sec = SECTIONS[d.section];
 const mod = MODULES.find((m) => m.n === d.module);
 // হারাকাত ছাড়া আরবি শব্দগুলো (সার্চ ইনডেক্সের জন্য, পাতায় দেখা যায় না)
-const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => q.q + ' ' + q.options.join(' '))].join(' '));
+const tokens = searchTokens(
+  [d.titleAr, lesson.body || '', ...d.quiz.map((q) => q.q + ' ' + q.options.join(' '))].join(' '),
+);
 ---
 
 <Base title={`${d.title} (${d.titleAr})`} active={d.section} description={d.summary}>
-  <article data-pagefind-body data-pagefind-meta={`summary:${d.summary || ""}`}>
-    <header class="lesson-head">
-      <div class="crumb" data-pagefind-ignore>
-        <a href={u(`/${d.section}/`)}>{sec.title}</a> › মডিউল {bn(d.module)}{mod ? `: ${mod.title}` : ''}
-      </div>
-      <h1 data-pagefind-meta={`title:${d.title} (${d.titleAr})`}>
-        <span class="ar" lang="ar" dir="rtl">{d.titleAr}</span>
-        {d.title}
-      </h1>
-      <span class={`badge ${d.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{d.status}</span>
-      <small> · {d.source ? `${d.source} (পৃ. ${d.bookPage})` : `বইয়ের পৃষ্ঠা ${d.bookPage}`}</small>
-    </header>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
 
-    <div class="toolbar" data-pagefind-ignore>
-      <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
-      <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
-      <button class="icon-btn" type="button" data-done-btn={lesson.id} aria-pressed="false"><span data-label>পাঠ সম্পন্ন হিসেবে চিহ্নিত করুন</span></button>
-      {d.source && <a class="icon-btn" href={u('/sarf/qawaid/')}>⚡ ইন্টারঅ্যাক্টিভ কায়দা ও তা'লীল ভিউ</a>}
-    </div>
+  <div class="crumb" data-pagefind-ignore>
+    <a href={u('/')}>হোম</a> › <a href={u(`/${d.section}/`)}>{sec.title}</a> › মডিউল {bn(d.module)}{mod ? `: ${mod.title}` : ''}
+  </div>
 
-    {d.status === 'খসড়া' && (
-      <p class="draft-note" data-pagefind-ignore>
-        ⚠️ এই পাঠটি <b>খসড়া</b>। এটি এখনো কোনো উস্তাযের দ্বারা যাচাই করা হয়নি; ভুল চোখে পড়লে জানাবেন।
-      </p>
-    )}
+  <div class="lesson-shell">
+    <article data-pagefind-body data-pagefind-meta={`summary:${d.summary || ''}`}>
+      <header class="lesson-hero">
+        <h1 data-pagefind-meta={`title:${d.title} (${d.titleAr})`}>
+          <span class="ar" lang="ar" dir="rtl">{d.titleAr}</span>
+          {d.title}
+        </h1>
+        {d.summary && <p class="lesson-summary">{d.summary}</p>}
 
-    <div class="lesson-body">
-      <Content />
-    </div>
+        <div class="meta-chips" data-pagefind-ignore>
+          <span class={`badge ${d.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{d.status}</span>
+          <span class="meta-chip">📚 মডিউল {bn(d.module)}</span>
+          <span class="meta-chip">
+            📄 {d.source ? `${d.source} (পৃ. ${d.bookPage})` : `বইয়ের পৃ. ${d.bookPage}`}
+          </span>
+          {d.quiz.length > 0 && <span class="meta-chip">✅ {bn(d.quiz.length)}টি কুইজ</span>}
+        </div>
 
-    <Quiz items={d.quiz} />
+        <div class="toolbar" data-pagefind-ignore>
+          <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
+          <button class="icon-btn" type="button" data-done-btn={lesson.id} aria-pressed="false">
+            <span data-label>পাঠ সম্পন্ন হিসেবে চিহ্নিত করুন</span>
+          </button>
+          <div class="font-ctrl" role="group" aria-label="লেখার আকার পরিবর্তন">
+            <button type="button" id="font-dec" title="লেখা ছোট করুন">A-</button>
+            <button type="button" id="font-rst" title="স্বাভাবিক আকার">A</button>
+            <button type="button" id="font-inc" title="লেখা বড় করুন">A+</button>
+          </div>
+          <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট</button>
+          {d.source && (
+            <a class="icon-btn" href={u('/sarf/qawaid/')}>⚡ ইন্টারঅ্যাক্টিভ কায়দা ও তা'লীল</a>
+          )}
+        </div>
+      </header>
 
-    <p class="source">
-      {d.source ? (
-        <>📖 সূত্র: {d.source}, পৃষ্ঠা {d.bookPage}। ব্যাকরণগত যাচাই ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় সাজানো।</>
-      ) : (
-        <>📖 সূত্র: আল-মুলাখখাস (<span class="ar" lang="ar">الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ</span>, উস্তায মাজদী হাজ্জাজ), পৃষ্ঠা {d.bookPage}। ব্যাখ্যা ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় নতুন করে লেখা।</>
+      {d.status === 'খসড়া' && (
+        <p class="draft-note" data-pagefind-ignore>
+          <span>ℹ️</span>
+          <span>এই পাঠটি <b>খসড়া</b>—উস্তাযের চূড়ান্ত যাচাইয়ের অপেক্ষায়। কোনো ভুল চোখে পড়লে জানালে কৃতজ্ঞ থাকব।</span>
+        </p>
       )}
-    </p>
-    <div hidden data-pagefind-weight="2">{tokens}</div>
-  </article>
 
-  <nav class="lesson-nav" aria-label="পাঠ নেভিগেশন">
-    {prev ? <a class="btn secondary" href={u(`/lesson/${prev.id}/`)}>← আগের পাঠ: {prev.data.title}</a> : <span />}
-    {next ? <a class="btn" href={u(`/lesson/${next.id}/`)}>পরের পাঠ: {next.data.title} →</a> : <a class="btn" href={u(`/${d.section}/`)}>পাঠ-তালিকায় ফিরুন</a>}
-  </nav>
+      <!-- মোবাইল কুইক-জাম্প পিল -->
+      <nav class="mobile-toc" id="mobile-toc" aria-label="পাঠের সূচিপত্র" data-pagefind-ignore></nav>
+
+      <div class="lesson-body">
+        <Content />
+      </div>
+
+      <Quiz items={d.quiz} />
+
+      <p class="source">
+        {d.source ? (
+          <>📖 সূত্র: {d.source}, পৃষ্ঠা {d.bookPage}। ব্যাকরণগত যাচাই ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় সাজানো।</>
+        ) : (
+          <>📖 সূত্র: আল-মুলাখখাস (<span class="ar" lang="ar">الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ</span>, উস্তায মাজদী হাজ্জাজ), পৃষ্ঠা {d.bookPage}। ব্যাখ্যা ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় নতুন করে লেখা।</>
+        )}
+      </p>
+
+      <nav class="lesson-nav-cards" aria-label="পাঠ নেভিগেশন" data-pagefind-ignore>
+        {prev ? (
+          <a class="lnav-card" href={u(`/lesson/${prev.id}/`)}>
+            <small>← আগের পাঠ</small>
+            <strong>{prev.data.title}</strong>
+          </a>
+        ) : (
+          <a class="lnav-card" href={u(`/${d.section}/`)}>
+            <small>← ফিরে যান</small>
+            <strong>{sec.title} পাঠ-তালিকা</strong>
+          </a>
+        )}
+        {next ? (
+          <a class="lnav-card is-next" href={u(`/lesson/${next.id}/`)}>
+            <small>পরের পাঠ →</small>
+            <strong>{next.data.title}</strong>
+          </a>
+        ) : (
+          <a class="lnav-card is-next" href={u(`/${d.section}/`)}>
+            <small>বিভাগ সম্পন্ন →</small>
+            <strong>{sec.title} পাঠ-তালিকায় ফিরুন</strong>
+          </a>
+        )}
+      </nav>
+
+      <div hidden data-pagefind-weight="2">{tokens}</div>
+    </article>
+
+    <!-- ডেস্কটপ স্টিকি সূচিপত্র -->
+    <aside class="lesson-toc" aria-label="এই পাঠের সূচিপত্র" data-pagefind-ignore>
+      <div class="toc-title">এই পাঠের সূচিপত্র</div>
+      <ul class="toc-list" id="toc-list"></ul>
+      <div class="toc-foot">
+        <button class="icon-btn" type="button" data-done-btn={lesson.id} aria-pressed="false" style="width:100%">
+          <span data-label>পাঠ সম্পন্ন চিহ্নিত করুন</span>
+        </button>
+      </div>
+    </aside>
+  </div>
 </Base>
 
 <script>
   import { initCheckButtons, initHarakatToggle } from '../../lib/client';
+  import { initLessonEnhancements } from '../../lib/lesson-enhance';
+
+  initLessonEnhancements();
   initCheckButtons();
   initHarakatToggle();
+
   const lessonTitle = document.querySelector('h1')?.textContent?.trim() || 'তাশজীর';
   // প্রতিটি তাশজীরের নিচে: "ইন্টারঅ্যাক্টিভ ভিউ", "মুখস্থ যাচাই", "সব ভাঁজ/খোলো" ও "পূর্ণ পর্দা" বোতাম
   document.querySelectorAll<HTMLElement>('.tashjir').forEach((t) => {
-    // কার্ড ভিউতে শাখা ভাঁজ/খোলা (স্তর ২ ও তার নিচের .has-kids)
     const collapsibles = [...t.querySelectorAll<HTMLElement>('li li.has-kids')];
     collapsibles.forEach((li) => {
       const node = li.querySelector<HTMLElement>(':scope > .node');
@@ -88,8 +151,8 @@ const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => 
       node.setAttribute('role', 'button');
       node.setAttribute('tabindex', '0');
       node.setAttribute('aria-expanded', 'true');
-      const toggle = (e) => {
-        if (e && e.target && e.target.closest('a')) return;
+      const toggle = (e: Event) => {
+        if (e && e.target && (e.target as HTMLElement).closest('a')) return;
         const collapsed = li.classList.toggle('is-collapsed');
         node.setAttribute('aria-expanded', String(!collapsed));
       };

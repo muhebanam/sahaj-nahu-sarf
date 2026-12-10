@@ -15,10 +15,20 @@ export function initTheme() {
     try { localStorage.setItem('sns-theme', root.dataset.theme); } catch {}
     paint();
   });
-  // প্রিন্টের সময় সবসময় সাদা পটভূমি
+  // প্রিন্টের সময় সবসময় সাদা পটভূমি ও ভাঁজ করা অংশ খোলা
   let before = '';
-  addEventListener('beforeprint', () => { before = root.dataset.theme || ''; root.dataset.theme = 'light'; });
-  addEventListener('afterprint', () => { if (before) root.dataset.theme = before; });
+  let closedFolds: HTMLDetailsElement[] = [];
+  addEventListener('beforeprint', () => {
+    before = root.dataset.theme || '';
+    root.dataset.theme = 'light';
+    closedFolds = [...document.querySelectorAll<HTMLDetailsElement>('details.lesson-fold:not([open])')];
+    closedFolds.forEach((d) => { d.open = true; });
+  });
+  addEventListener('afterprint', () => {
+    if (before) root.dataset.theme = before;
+    closedFolds.forEach((d) => { d.open = false; });
+    closedFolds = [];
+  });
 }
 
 /* ---------- অফলাইন (PWA) ---------- */

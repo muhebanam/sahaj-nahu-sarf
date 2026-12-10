@@ -8,9 +8,12 @@ const letters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'];
 ---
 
 {items.length > 0 && (
-  <section class="quiz" data-quiz data-pagefind-ignore>
-    <h2>অনুশীলনী (MCQ)</h2>
-    <p>উত্তরে চাপ দিলেই সঙ্গে সঙ্গে সঠিক/ভুল ও ব্যাখ্যা দেখাবে। <span class="quiz-score" data-score></span></p>
+  <section class="quiz" id="lesson-quiz" data-quiz data-pagefind-ignore>
+    <div class="quiz-head">
+      <h2>অনুশীলনী (MCQ কুইজ)</h2>
+      <span class="quiz-score" data-score></span>
+    </div>
+    <p style="margin-top:0;font-size:.92rem">উত্তরে চাপ দিলেই সঙ্গে সঙ্গে সঠিক/ভুল ও ব্যাখ্যা দেখাবে।</p>
     {items.map((it, i) => (
       <div class="q" data-answer={it.answer}>
         <p class="qt">{bn(i + 1)}. <Fragment set:html={arWrap(it.q)} /></p>
@@ -24,7 +27,7 @@ const letters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'];
         <div class="fb" hidden data-explain={arWrap(it.explain || '')}></div>
       </div>
     ))}
-    <button type="button" class="btn secondary no-print" data-reset>আবার চেষ্টা করুন</button>
+    <button type="button" class="btn secondary no-print" data-reset>↺ আবার চেষ্টা করুন</button>
   </section>
 )}
 
@@ -64,7 +67,10 @@ const letters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'];
         delete q.dataset.done;
         const fb = q.querySelector<HTMLElement>('.fb')!;
         fb.hidden = true;
-        q.querySelectorAll<HTMLButtonElement>('button.opt').forEach((x) => { x.disabled = false; x.classList.remove('right', 'wrong'); });
+        q.querySelectorAll<HTMLButtonElement>('button.opt').forEach((x) => {
+          x.disabled = false;
+          x.classList.remove('right', 'wrong');
+        });
       });
       update();
     });

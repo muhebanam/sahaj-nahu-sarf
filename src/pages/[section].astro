@@ -13,66 +13,173 @@ const s = SECTIONS[section];
 const all = await getCollection('lessons');
 const lessons = all.filter((l) => l.data.section === section);
 const byId = new Map(all.map((l) => [l.id, l]));
+
 const modules = MODULES.filter((m) => m.section === section).map((m) => {
   const linked = new Set(m.topics.map((t) => t.lesson).filter(Boolean));
-  // মডিউল-তালিকায় নেই এমন পাঠও দেখানো হবে
   const extra = lessons
     .filter((l) => l.data.module === m.n && !linked.has(l.id))
     .sort((a, b) => a.data.order - b.data.order)
     .map((l) => ({ title: l.data.title, lesson: l.id }));
-  return { ...m, topics: [...m.topics, ...extra] };
+  const topics = [...m.topics, ...extra];
+  const readySlugs = topics.map((t) => (t.lesson && byId.has(t.lesson) ? t.lesson : '')).filter(Boolean);
+  return { ...m, topics, readySlugs };
 });
+const sectionSlugs = modules.flatMap((m) => m.readySlugs);
 ---
 
 <Base title={s.title} active={section}>
-  <h1><span class="ar" lang="ar" dir="rtl" style={`color:var(--${s.color})`}>{s.titleAr}</span> — {s.title}</h1>
+  <div class="crumb"><a href={u('/')}>হোম</a> › {s.title}</div>
+
+  <header class={`section-hero c-${s.color}`}>
+    <div class="section-hero-top">
+      <div>
+        <span class="sec-ar" lang="ar" dir="rtl">{s.titleAr}</span>
+        <h1>{s.title}</h1>
+      </div>
+      <div class="sec-stat-pill" id="sec-overall" data-slugs={sectionSlugs.join(',')}>
+        প্রস্তুত পাঠ: {bn(sectionSlugs.length)}টি
+      </div>
+    </div>
+    <p>
+      {s.desc} বইয়ের পৃষ্ঠা {s.pages}। পাঠ পড়া শেষ হলে পাশের বৃত্তে চাপ দিয়ে ✓ দিন—আপনার অগ্রগতি এই ব্রাউজারেই সংরক্ষিত থাকবে।
+    </p>
+  </header>
+
   {section === 'sarf' && (
-    <>
-      <a class="tool-banner" href={u('/sarf/tasrif/')}>
-        <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
-        <span><b>তাসরীফ (গারদান) টেবিল</b><br /><small>প্রচলিত ফে'লের পূর্ণ গারদান, হারাকাতসহ</small></span>
-        <span aria-hidden="true">→</span>
-      </a>
+    <div class="sarf-tools-row">
       <a class="tool-banner" href={u('/sarf/qawaid/')}>
         <span class="ar" lang="ar" dir="rtl">الْقَوَاعِدُ</span>
-        <span><b>সরফ কায়দা ও তা'লীল ইন্টারঅ্যাক্টিভ ভিউ</b><br /><small>৩৪টি কায়দা, ৩৮+ ধাপে ধাপে তা'লীল প্লেয়ার, সরফে সগীর, মহা-তাশজীর ও অনুশীলন ড্রিল</small></span>
+        <span>
+          <b>সরফ কায়দা ও তা'লীল প্লেয়ার</b><br />
+          <small>৩৪টি কায়দা, ৩৮+ ধাপে ধাপে তা'লীল, সরফে সগীর ও ড্রিল</small>
+        </span>
         <span aria-hidden="true">→</span>
       </a>
-    </>
+      <a class="tool-banner" href={u('/sarf/tasrif/')}>
+        <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
+        <span>
+          <b>তাসরীফ (গারদান) টেবিল</b><br />
+          <small>প্রচলিত ফে'লের পূর্ণ গারদান, হারাকাতসহ</small>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   )}
-  <p>{s.desc} বইয়ের পৃষ্ঠা {s.pages}। পাঠ শেষ হলে পাশের বৃত্তে চাপ দিয়ে ✓ দিন — অগ্রগতি এই ব্রাউজারেই সংরক্ষিত থাকবে।</p>
+
+  <div class="filter-bar">
+    <div class="filter-pills" role="group" aria-label="পাঠ ছাঁকুন">
+      <button type="button" class="filter-pill is-active" data-filter="all">সব পাঠ</button>
+      <button type="button" class="filter-pill" data-filter="ready">শুধু প্রস্তুত পাঠ</button>
+      <button type="button" class="filter-pill" data-filter="todo">অসম্পন্ন পাঠ</button>
+    </div>
+    <button type="button" class="icon-btn" id="toggle-all-mods">▾ সব ভাঁজ করুন</button>
+  </div>
 
   {modules.map((m) => (
-    <section class={`module c-${s.color}`}>
-      <header>
-        <b>মডিউল {bn(m.n)}</b>
-        <span>{m.title}</span>
-        <small>পৃ. {m.pages}</small>
-      </header>
-      <ol>
+    <details class={`module-card c-${s.color}`} open={m.readySlugs.length > 0} data-mod-slugs={m.readySlugs.join(',')}>
+      <summary>
+        <span class="mod-num">মডিউল {bn(m.n)}</span>
+        <span class="mod-title">{m.title}</span>
+        <span class="mod-meta">
+          <span>পৃ. {m.pages}</span>
+          {m.readySlugs.length > 0 && (
+            <span class="mod-prog" data-mod-prog>০/{bn(m.readySlugs.length)}</span>
+          )}
+          <span class="mod-chev" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <ol class="module-list">
         {m.topics.map((t) => {
           const l = t.lesson ? byId.get(t.lesson) : undefined;
           return l ? (
-            <li>
+            <li data-item="ready" data-slug={l.id}>
               <button class="check" type="button" data-done-btn={l.id} aria-pressed="false" aria-label={`${l.data.title} সম্পন্ন`}>✓</button>
-              <a href={u(`/lesson/${l.id}/`)}>
-                {l.data.title} <span class="ar" lang="ar" dir="rtl">({l.data.titleAr})</span>
+              <a class="lesson-link" href={u(`/lesson/${l.id}/`)}>
+                <span class="ll-bn">{l.data.title}</span>
+                <span class="ar ll-ar" lang="ar" dir="rtl">{l.data.titleAr}</span>
               </a>
               <span class={`badge ${l.data.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{l.data.status}</span>
+              <span class="ll-arrow" aria-hidden="true">→</span>
             </li>
           ) : (
-            <li>
+            <li data-item="soon">
               <button class="check" type="button" disabled aria-hidden="true" tabindex="-1">✓</button>
               <span class="soon"><Fragment set:html={arWrap(t.title)} /><em>শীঘ্রই আসছে</em></span>
             </li>
           );
         })}
       </ol>
-    </section>
+    </details>
   ))}
 </Base>
 
 <script>
-  import { initCheckButtons } from '../lib/client';
+  import { initCheckButtons, getDone, bnNum } from '../lib/client';
   initCheckButtons();
+
+  let activeFilter = 'all';
+
+  const syncProgress = () => {
+    const done = new Set(getDone());
+
+    // বিভাগের মোট অগ্রগতি
+    const overall = document.getElementById('sec-overall');
+    if (overall) {
+      const slugs = (overall.dataset.slugs || '').split(',').filter(Boolean);
+      const n = slugs.filter((s) => done.has(s)).length;
+      overall.textContent = slugs.length
+        ? `সম্পন্ন: ${bnNum(n)} / ${bnNum(slugs.length)} পাঠ`
+        : 'শীঘ্রই পাঠ যুক্ত হচ্ছে';
+    }
+
+    // প্রতিটি মডিউলের অগ্রগতি
+    document.querySelectorAll<HTMLDetailsElement>('.module-card').forEach((card) => {
+      const slugs = (card.dataset.modSlugs || '').split(',').filter(Boolean);
+      const badge = card.querySelector<HTMLElement>('[data-mod-prog]');
+      if (badge && slugs.length) {
+        const n = slugs.filter((s) => done.has(s)).length;
+        badge.textContent = `${bnNum(n)}/${bnNum(slugs.length)} সম্পন্ন`;
+      }
+    });
+
+    applyFilter(activeFilter);
+  };
+
+  const applyFilter = (mode: string) => {
+    activeFilter = mode;
+    const done = new Set(getDone());
+    document.querySelectorAll<HTMLLIElement>('.module-list li').forEach((li) => {
+      const kind = li.dataset.item;
+      const slug = li.dataset.slug || '';
+      if (mode === 'all') li.hidden = false;
+      else if (mode === 'ready') li.hidden = kind !== 'ready';
+      else if (mode === 'todo') li.hidden = kind !== 'ready' || done.has(slug);
+    });
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      applyFilter(btn.dataset.filter!);
+    });
+  });
+
+  const toggleBtn = document.getElementById('toggle-all-mods');
+  const modCards = [...document.querySelectorAll<HTMLDetailsElement>('.module-card')];
+  const syncToggleLabel = () => {
+    if (!toggleBtn) return;
+    const anyOpen = modCards.some((c) => c.open);
+    toggleBtn.textContent = anyOpen ? '▾ সব ভাঁজ করুন' : '▸ সব মডিউল খুলুন';
+  };
+  toggleBtn?.addEventListener('click', () => {
+    const anyOpen = modCards.some((c) => c.open);
+    modCards.forEach((c) => { c.open = !anyOpen; });
+    syncToggleLabel();
+  });
+  modCards.forEach((c) => c.addEventListener('toggle', syncToggleLabel));
+
+  document.addEventListener('sns-progress', syncProgress);
+  syncProgress();
+  syncToggleLabel();
 </script>

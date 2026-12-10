@@ -6,6 +6,7 @@ import '@fontsource/amiri/400.css';
 import '@fontsource/amiri/700.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import Search from '../components/Search.astro';
 import { u } from '../lib/url';
 
 interface Props {
@@ -13,16 +14,13 @@ interface Props {
   description?: string;
   active?: string;
 }
-const { title, description = 'সহজ বাংলায় আরবি নাহু, সরফ ও ইমলা — আল-মুলাখখাস ফিন নাহু ওয়াস সরফ বইয়ের ক্রম অনুসারে, সম্পূর্ণ বিনামূল্যে।', active = '' } = Astro.props;
+const {
+  title,
+  description = 'সহজ বাংলায় আরবি নাহু, সরফ ও ইমলা — আল-মুলাখখাস ফিন নাহু ওয়াস সরফ বইয়ের ক্রম অনুসারে, সম্পূর্ণ বিনামূল্যে।',
+  active = '',
+} = Astro.props;
 const fullTitle = title ? `${title} | সহজ নাহু-সরফ` : 'সহজ নাহু-সরফ';
-const links = [
-  { href: u('/'), label: 'হোম', id: 'home' },
-  { href: u('/nahw/'), label: 'নাহু', id: 'nahw' },
-  { href: u('/sarf/'), label: 'সরফ', id: 'sarf' },
-  { href: u('/imla/'), label: 'ইমলা', id: 'imla' },
-  { href: u('/tashjir/'), label: 'তাশজীর', id: 'tashjir' },
-  { href: u('/glossary/'), label: 'পরিভাষা', id: 'glossary' },
-];
+const isToolActive = active === 'tashjir' || active === 'glossary' || active === 'tools';
 ---
 
 <!doctype html>
@@ -32,7 +30,7 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1e5fa8" />
+    <meta name="theme-color" content="#0F5C4D" />
     <link rel="manifest" href={u('/manifest.webmanifest')} />
     <link rel="icon" href={u('/icons/icon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={u('/icons/icon-192.png')} />
@@ -42,6 +40,8 @@ const links = [
           var t = localStorage.getItem('sns-theme');
           if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.dataset.theme = t;
+          var fs = localStorage.getItem('sns-font-scale');
+          if (fs) document.documentElement.style.setProperty('--lesson-scale', fs);
         } catch (e) {}
       })();
     </script>
@@ -49,32 +49,154 @@ const links = [
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href={u('/')}><Logo /> সহজ নাহু-সরফ</a>
+        <a class="brand" href={u('/')}>
+          <Logo />
+          <span class="brand-text">
+            <span>সহজ নাহু-সরফ</span>
+            <span class="brand-sub">আরবি ব্যাকরণ · সহজ বাংলায়</span>
+          </span>
+        </a>
         <span class="spacer"></span>
         <nav class="nav" aria-label="প্রধান মেনু">
-          {links.map((l) => <a href={l.href} aria-current={active === l.id ? 'page' : undefined}>{l.label}</a>)}
+          <a href={u('/nahw/')} aria-current={active === 'nahw' ? 'page' : undefined}>নাহু</a>
+          <a href={u('/sarf/')} aria-current={active === 'sarf' ? 'page' : undefined}>সরফ</a>
+          <a href={u('/imla/')} aria-current={active === 'imla' ? 'page' : undefined}>ইমলা</a>
+          <div class="nav-drop" id="tools-drop">
+            <button
+              type="button"
+              class={`nav-drop-btn ${isToolActive ? 'is-active' : ''}`}
+              aria-expanded="false"
+              aria-haspopup="true"
+              id="tools-drop-btn"
+            >
+              টুলস <span aria-hidden="true" style="font-size:.75em">▾</span>
+            </button>
+            <div class="nav-drop-menu" role="menu">
+              <a href={u('/sarf/qawaid/')} role="menuitem">
+                <span class="nd-ic">⚡</span>
+                <span><b>সরফ কায়দা ও তা'লীল</b><small>৩৪ কায়দা ও ধাপে ধাপে প্লেয়ার</small></span>
+              </a>
+              <a href={u('/sarf/tasrif/')} role="menuitem">
+                <span class="nd-ic">📊</span>
+                <span><b>তাসরীফ (গারদান) টেবিল</b><small>প্রচলিত ফে'লের পূর্ণ গারদান</small></span>
+              </a>
+              <a href={u('/tashjir/')} role="menuitem">
+                <span class="nd-ic">🌳</span>
+                <span><b>মহা-তাশজীর</b><small>সম্পূর্ণ কোর্স-ম্যাপ (গাছ-চিত্র)</small></span>
+              </a>
+              <a href={u('/glossary/')} role="menuitem">
+                <span class="nd-ic">📖</span>
+                <span><b>পরিভাষা অভিধান</b><small>আরবি ব্যাকরণের মুসতালাহাত</small></span>
+              </a>
+            </div>
+          </div>
         </nav>
-        <button class="icon-btn" id="theme-btn" type="button" aria-label="ডার্ক মোড চালু/বন্ধ" title="ডার্ক মোড">🌙</button>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="open-search-btn" type="button" aria-label="সাইটে খুঁজুন" title="খুঁজুন (Ctrl+K)">
+            🔍 <span class="visually-hidden">খুঁজুন</span>
+          </button>
+          <button class="icon-btn is-icon-only" id="theme-btn" type="button" aria-label="ডার্ক মোড চালু/বন্ধ" title="ডার্ক মোড">🌙</button>
+        </div>
       </div>
-      <nav class="mobile-nav" aria-label="মোবাইল মেনু">
-        {links.map((l) => <a href={l.href} aria-current={active === l.id ? 'page' : undefined}>{l.label}</a>)}
-      </nav>
     </header>
+
     <main>
       <div class="wrap">
         <slot />
       </div>
     </main>
+
     <footer class="site-footer">
       <div class="wrap">
-        <p>সহজ নাহু-সরফ — সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত, লগইন ছাড়া। বিন্যাস: <span class="ar" lang="ar">«الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ»</span> (উস্তায মাজদী হাজ্জাজ)।</p>
-        <p>ব্যাখ্যাগুলো নিজস্ব ভাষায় লেখা; "খসড়া" চিহ্নিত পাঠ এখনো উস্তাযের যাচাইয়ের অপেক্ষায়।</p>
+        <div class="footer-links">
+          <a href={u('/nahw/')}>ইলমুন নাহু</a>
+          <a href={u('/sarf/')}>ইলমুস সরফ</a>
+          <a href={u('/imla/')}>ইমলা</a>
+          <a href={u('/sarf/qawaid/')}>সরফ কায়দা</a>
+          <a href={u('/sarf/tasrif/')}>তাসরীফ টেবিল</a>
+          <a href={u('/tashjir/')}>মহা-তাশজীর</a>
+          <a href={u('/glossary/')}>পরিভাষা</a>
+        </div>
+        <p>সহজ নাহু-সরফ — সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত, লগইন ছাড়া ও অফলাইনে পাঠযোগ্য।</p>
+        <p>বিন্যাস: <span class="ar" lang="ar">«الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ»</span> (উস্তায মাজদী হাজ্জাজ) · ব্যাখ্যাগুলো নিজস্ব সহজ বাংলায় রচিত।</p>
       </div>
     </footer>
+
+    <!-- মোবাইল বটম নেভিগেশন -->
+    <nav class="bottom-nav" aria-label="মোবাইল দ্রুত মেনু">
+      <a href={u('/')} aria-current={active === 'home' ? 'page' : undefined}>
+        <span class="bn-ic">🏠</span><span>হোম</span>
+      </a>
+      <a href={u('/nahw/')} aria-current={active === 'nahw' ? 'page' : undefined}>
+        <span class="bn-ic">📘</span><span>নাহু</span>
+      </a>
+      <a href={u('/sarf/')} aria-current={active === 'sarf' ? 'page' : undefined}>
+        <span class="bn-ic">📗</span><span>সরফ</span>
+      </a>
+      <a href={u('/tashjir/')} aria-current={active === 'tashjir' ? 'page' : undefined}>
+        <span class="bn-ic">🌳</span><span>তাশজীর</span>
+      </a>
+      <button type="button" id="mobile-search-btn" aria-label="খুঁজুন">
+        <span class="bn-ic">🔍</span><span>খুঁজুন</span>
+      </button>
+    </nav>
+
+    <!-- কুইক সার্চ মডাল -->
+    <div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="সাইটে খুঁজুন">
+      <div class="search-modal-card">
+        <div class="search-modal-head">
+          <strong>🔍 পাঠ, কায়দা বা আরবি শব্দ খুঁজুন</strong>
+          <button type="button" class="icon-btn is-icon-only" id="close-search-btn" aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <Search placeholder="যেমন: ফায়েল, فاعل, তা'লীল, মুদাফ…" />
+      </div>
+    </div>
+
     <script>
       import { initTheme, registerSW } from '../lib/client';
       initTheme();
       registerSW();
+
+      // টুলস ড্রপডাউন
+      const drop = document.getElementById('tools-drop');
+      const dropBtn = document.getElementById('tools-drop-btn');
+      if (drop && dropBtn) {
+        dropBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = drop.classList.toggle('is-open');
+          dropBtn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', (e) => {
+          if (!drop.contains(e.target as Node)) {
+            drop.classList.remove('is-open');
+            dropBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // কুইক সার্চ মডাল (বাটন ও Ctrl+K)
+      const modal = document.getElementById('search-modal');
+      const openBtns = [document.getElementById('open-search-btn'), document.getElementById('mobile-search-btn')];
+      const closeBtn = document.getElementById('close-search-btn');
+      const openSearch = () => {
+        if (!modal) return;
+        modal.hidden = false;
+        const inp = modal.querySelector<HTMLInputElement>('input');
+        setTimeout(() => inp?.focus(), 20);
+      };
+      const closeSearch = () => { if (modal) modal.hidden = true; };
+      openBtns.forEach((b) => b?.addEventListener('click', openSearch));
+      closeBtn?.addEventListener('click', closeSearch);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeSearch(); });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          modal?.hidden ? openSearch() : closeSearch();
+        } else if (e.key === 'Escape' && modal && !modal.hidden) {
+          closeSearch();
+        }
+      });
     </script>
   </body>
 </html>

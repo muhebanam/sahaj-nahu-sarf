@@ -15,21 +15,20 @@ const sectionOrder: SectionId[] = ['nahw', 'sarf', 'imla'];
   description="ইলমুন নাহু, ইলমুস সরফ ও ইমলার ১০টি মডিউল ও সব পাঠের ইন্টারঅ্যাক্টিভ গাছ-চিত্র।"
   active="tashjir"
 >
-  <header class="lesson-head">
-    <div class="crumb"><a href={u('/')}>হোম</a> › মহা-তাশজীর</div>
+  <div class="crumb"><a href={u('/')}>হোম</a> › মহা-তাশজীর</div>
+  <header class="lesson-hero">
     <h1>
       <span class="ar" lang="ar" dir="rtl">التَّشْجِيرُ الْعَامُّ</span>
       সম্পূর্ণ কোর্স-ম্যাপ (মহা-তাশজীর)
     </h1>
-    <p style="margin:.4em 0 0;color:var(--muted)">
-      মোট {bn(MODULES.length)}টি মডিউল · {bn(totalTopics)}টি বিষয় · প্রস্তুত পাঠ: {bn(lessons.length)}টি। যেকোনো প্রস্তুত পাঠে ক্লিক করে সরাসরি পড়ুন অথবা <b>ইন্টারঅ্যাক্টিভ ভিউ</b> খুলুন।
+    <p class="lesson-summary">
+      মোট {bn(MODULES.length)}টি মডিউল · {bn(totalTopics)}টি বিষয় · প্রস্তুত পাঠ: {bn(lessons.length)}টি। যেকোনো প্রস্তুত পাঠে ক্লিক করে সরাসরি পড়ুন অথবা <b>ইন্টারঅ্যাক্টিভ ভিউ</b> খুলুন।
     </p>
+    <div class="toolbar" id="master-tools">
+      <button type="button" class="icon-btn mm-btn" id="master-mm-btn">🌳 ইন্টারঅ্যাক্টিভ ভিউ</button>
+      <button type="button" class="icon-btn" id="master-fold-btn">▾ সব ভাঁজ</button>
+    </div>
   </header>
-
-  <div class="tashjir-tools" style="margin-top:12px" id="master-tools">
-    <button type="button" class="icon-btn mm-btn" id="master-mm-btn">🌳 ইন্টারঅ্যাক্টিভ ভিউ</button>
-    <button type="button" class="icon-btn" id="master-fold-btn">▾ সব ভাঁজ</button>
-  </div>
 
   <div class="tashjir master-tashjir" id="master-tashjir" dir="rtl">
     <ul>

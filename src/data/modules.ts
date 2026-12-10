@@ -124,6 +124,7 @@ export const MODULES: Module[] = [
     title: 'মূলনীতি ও ক্রিয়া-রূপান্তর',
     pages: '৮৩–৮৬',
     topics: [
+      { title: 'ইলমুস সরফের পরিচয়, মৌলিক পরিভাষা ও ৭ প্রকার কালিমা', lesson: 'sarf-parichiti-aqsam' },
       { title: 'আল-মীযানুস সরফী' },
       { title: 'অভিধানে শব্দ খোঁজার নিয়ম (الْكَشْفُ فِي الْمَعَاجِمِ)' },
       { title: 'সহীহ ও মু\'তাল ফে\'লকে দামীরের দিকে ইসনাদ' },
@@ -154,6 +155,12 @@ export const MODULES: Module[] = [
       { title: 'নসব (সম্বন্ধবাচক শব্দ)' },
       { title: 'ই\'লাল (কালব, তাসকীন ও হাযফ)' },
       { title: 'ইবদাল, ইদগাম ও ওয়াকফ' },
+      { title: 'মাহমূযের ৬টি কায়দা', lesson: 'qawaid-mahmuz' },
+      { title: 'মিসাল (মু\'তাল ফা)-এর ৭টি কায়দা', lesson: 'qawaid-misal' },
+      { title: 'আজওয়াফ (মু\'তাল আইন)-এর ৯টি কায়দা', lesson: 'qawaid-ajwaf' },
+      { title: 'নাকিস (মু\'তাল লাম)-এর ৯টি কায়দা', lesson: 'qawaid-naqis' },
+      { title: 'আজওয়াফ ও নাকিসের সরফে সগীর ও তা\'লীলাত', lesson: 'sarf-saghir-talilat' },
+      { title: 'মুদা\'আফ ও ইদগামের ৩টি কায়দা', lesson: 'qawaid-mudaaf-idgham' },
     ],
   },
   {

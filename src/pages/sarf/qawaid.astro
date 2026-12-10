@@ -1,0 +1,957 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../lib/url';
+import {
+  GROUP_META,
+  BASIC_TERMS,
+  SEVEN_TYPES,
+  QAWAID,
+  SARF_SAGHIR,
+  TALILAT,
+  ERRATA_NOTES,
+  type QawaidGroup,
+} from '../../data/sarf-notes-data';
+
+const groups = Object.entries(GROUP_META) as [QawaidGroup, (typeof GROUP_META)[QawaidGroup]][];
+const defaultTalil = TALILAT.find((t) => t.id === 'mabiun') || TALILAT[0];
+---
+
+<Base
+  title="সরফ কায়দা ও তা'লীল ইন্টারঅ্যাক্টিভ ভিউ"
+  description="হাতে-লেখা সরফ নোটের (পৃ. ১–৫৯) ৩৪টি কায়দা, ৩৮+ ধাপে ধাপে তা'লীল প্লেয়ার, ৬টি সরফে সগীর, Markmap মহা-তাশজীর ও অনুশীলন ড্রিল।"
+  active="sarf"
+>
+  <header class="lesson-head">
+    <div class="crumb"><a href={u('/sarf/')}>ইলমুস সরফ</a> › ইন্টারঅ্যাক্টিভ কায়দা ও তা'লীল</div>
+    <h1>
+      <span class="ar" lang="ar" dir="rtl">الْقَوَاعِدُ وَالتَّعْلِيلَاتُ</span>
+      সরফ কায়দা ও তা'লীল ইন্টারঅ্যাক্টিভ ভিউ
+    </h1>
+    <p style="margin:.4em 0 0;color:var(--muted)">
+      হাতে-লেখা সরফ নোটের (৫৮ ছবি · পৃ. ১–৫৯) ৩৪টি কায়দা, ৬টি সরফে সগীর, ৩৮+ ধাপে ধাপে তা'লীল, সম্পূর্ণ মহা-তাশজীর ও অনুশীলন ড্রিল।
+    </p>
+  </header>
+
+  <div class="toolbar" style="margin-top:12px">
+    <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
+    <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+    <a class="icon-btn" href={u('/sarf/')}>← সরফ পাঠ-তালিকা</a>
+  </div>
+
+  <div class="q-tabs" role="tablist" aria-label="ইন্টারঅ্যাক্টিভ ভিউ ট্যাব">
+    <button type="button" class="q-tab is-active" role="tab" aria-selected="true" data-tab="qawaid">🔍 কায়দা এক্সপ্লোরার (৩৪)</button>
+    <button type="button" class="q-tab" role="tab" aria-selected="false" data-tab="talil">⚡ তা'লীল প্লেয়ার ({TALILAT.length})</button>
+    <button type="button" class="q-tab" role="tab" aria-selected="false" data-tab="tashjir">🌳 মহা-তাশজীর (Markmap)</button>
+    <button type="button" class="q-tab" role="tab" aria-selected="false" data-tab="drill">🎯 অনুশীলন ড্রিল</button>
+    <button type="button" class="q-tab" role="tab" aria-selected="false" data-tab="ref">📖 পরিভাষা ও নোট (পৃ. ১–৫৯)</button>
+  </div>
+
+  <!-- ট্যাব ১: কায়দা এক্সপ্লোরার -->
+  <section class="q-panel is-active" data-panel="qawaid">
+    <div class="q-controls">
+      <div class="q-chips" role="group" aria-label="কায়দা ক্যাটাগরি">
+        <button type="button" class="q-chip is-active" data-group="all">সবগুলো ({QAWAID.length})</button>
+        {groups.map(([key, meta]) => (
+          <button type="button" class="q-chip" data-group={key}>{meta.label} ({meta.count})</button>
+        ))}
+      </div>
+      <div class="q-search-row">
+        <input type="search" id="q-search" class="q-input" placeholder="কায়দা বা আরবি শব্দ খুঁজুন (যেমন: قال، ميزان، ইদগাম)..." aria-label="কায়দা খুঁজুন" />
+        <button type="button" class="icon-btn" id="q-recall-btn" aria-pressed="false">🧠 মুখস্থ মোড</button>
+      </div>
+    </div>
+
+    <p class="q-count" id="q-count">মোট {QAWAID.length}টি কায়দা দেখানো হচ্ছে</p>
+
+    <div class="q-grid" id="q-grid">
+      {QAWAID.map((q) => (
+        <article class={`q-card c-${GROUP_META[q.group].color}`} data-group={q.group} data-search={`${q.titleAr} ${q.titleBn} ${q.rule} ${q.examples.map((e) => `${e.from} ${e.to}`).join(' ')}`}>
+          <header class="q-card-head">
+            <span class="q-badge">{q.groupBn} · কায়দা {q.num}</span>
+            <span class={`q-hukm ${q.hukm === 'ওয়াজিব' ? 'is-wajib' : q.hukm === 'জায়েয' ? 'is-jaiz' : 'is-ex'}`}>{q.hukm}</span>
+            <small class="q-page">পৃ. {q.pages}</small>
+          </header>
+          <h3 class="q-title-bn">{q.titleBn}</h3>
+          <div class="q-title-ar ar" lang="ar" dir="rtl">{q.titleAr}</div>
+          <p class="q-rule recall-hide">{q.rule}</p>
+
+          <div class="q-examples">
+            {q.examples.map((ex) => (
+              <div class="q-ex-pill">
+                <span class="ar" lang="ar" dir="rtl">{ex.from}</span>
+                <span class="q-arrow">←</span>
+                <strong class="ar recall-hide" lang="ar" dir="rtl">{ex.to}</strong>
+                {ex.note && <small class="q-ex-note">{ex.note}</small>}
+              </div>
+            ))}
+          </div>
+
+          {q.exceptions && q.exceptions.length > 0 && (
+            <details class="q-details">
+              <summary>ব্যতিক্রম ও বিশেষ দ্রষ্টব্য ({q.exceptions.length}টি)</summary>
+              <ul>
+                {q.exceptions.map((ex) => <li>{ex}</li>)}
+              </ul>
+            </details>
+          )}
+
+          <footer class="q-card-foot">
+            <a href={u(`/lesson/${q.lessonSlug}/`)}>পূর্ণ পাঠ পড়ুন →</a>
+          </footer>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- ট্যাব ২: ধাপে ধাপে তা'লীল প্লেয়ার + ক্লিকেবল সরফে সগীর -->
+  <section class="q-panel" data-panel="talil" hidden>
+    <div class="q-saghir-box">
+      <h2>১. সরফে সগীর (হাইলাইট করা শব্দে ক্লিক করে তা'লীল দেখুন)</h2>
+      <div class="q-saghir-tabs" id="saghir-tabs">
+        {SARF_SAGHIR.map((s, idx) => (
+          <button type="button" class={`q-chip ${idx === 0 ? 'is-active' : ''}`} data-saghir={s.id}>
+            <span class="ar" lang="ar" dir="rtl">{s.titleAr}</span> · {s.titleBn}
+          </button>
+        ))}
+      </div>
+
+      {SARF_SAGHIR.map((s, idx) => (
+        <div class={`q-saghir-strip ${idx === 0 ? 'is-active' : ''}`} data-saghir-panel={s.id} hidden={idx !== 0}>
+          <div class="q-saghir-meta">
+            <strong>{s.titleBn}</strong> · বাব: {s.babType} · নোটের পৃ. {s.page}
+          </div>
+          <div class="q-saghir-tokens" dir="rtl" lang="ar">
+            {s.tokens.map((tk) =>
+              tk.talilId ? (
+                <button type="button" class="q-token-btn" data-talil-pick={tk.talilId} title="ক্লিক করে ধাপে ধাপে তা'লীল দেখুন">
+                  {tk.text}
+                </button>
+              ) : (
+                <span class="q-token-plain">{tk.text}</span>
+              )
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="q-player-box" id="talil-player">
+      <div class="q-player-top">
+        <div>
+          <h2 style="margin:0">২. ধাপে ধাপে তা'লীল প্লেয়ার</h2>
+          <small style="color:var(--muted)">যেকোনো শব্দ বেছে নিয়ে ধাপে ধাপে রূপান্তর দেখুন</small>
+        </div>
+        <select id="talil-select" class="q-select" aria-label="তা'লীলের শব্দ নির্বাচন করুন">
+          {TALILAT.map((t) => (
+            <option value={t.id} selected={t.id === defaultTalil.id}>
+              {t.word} (মূল: {t.origin}) — {t.familyLabel}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="q-word-pills" id="talil-quick-pills">
+        {TALILAT.map((t) => (
+          <button
+            type="button"
+            class={`q-word-pill ${t.id === defaultTalil.id ? 'is-active' : ''}`}
+            data-talil-pick={t.id}
+            lang="ar"
+            dir="rtl"
+          >
+            {t.word}
+          </button>
+        ))}
+      </div>
+
+      <div class="q-stage" id="talil-stage">
+        <div class="q-stage-meta" id="talil-meta"></div>
+        <div class="q-stage-chain" id="talil-chain" dir="rtl"></div>
+        <div class="q-stage-explain" id="talil-explain"></div>
+        <div class="q-stage-controls">
+          <button type="button" class="icon-btn" id="step-prev">← আগের ধাপ</button>
+          <span class="q-step-indicator" id="step-indicator">ধাপ ১ / ১</span>
+          <button type="button" class="icon-btn" id="step-next">পরের ধাপ →</button>
+          <button type="button" class="icon-btn" id="step-all">সব ধাপ দেখুন</button>
+          <button type="button" class="icon-btn" id="step-guess" aria-pressed="false">🧠 অনুমান মোড</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ট্যাব ৩: সম্পূর্ণ ৫৯ পৃষ্ঠার মহা-তাশজীর (Markmap) -->
+  <section class="q-panel" data-panel="tashjir" hidden>
+    <p style="margin-top:0">
+      নিচে হাতে-লেখা সরফ নোটের (পৃ. ১–৫৯) পূর্ণাঙ্গ স্তরভিত্তিক গাছ-চিত্র দেওয়া হলো। <b>🌳 ইন্টারঅ্যাক্টিভ ভিউ</b> বোতামে চাপ দিলে জুম, প্যান, সার্চ ও ডান-থেকে-বাম (RTL) Markmap ডায়াগ্রাম খুলবে।
+    </p>
+    <div class="tashjir-tools" style="margin-bottom:12px">
+      <button type="button" class="icon-btn mm-btn" id="q-mm-btn">🌳 ইন্টারঅ্যাক্টিভ ভিউ (Markmap)</button>
+      <button type="button" class="icon-btn" id="q-mm-recall">🧠 মুখস্থ যাচাই</button>
+      <button type="button" class="icon-btn" id="q-mm-fold">▾ সব ভাঁজ / খোলো</button>
+    </div>
+    <div class="tashjir" id="q-tashjir">
+      <ul>
+        <li>
+          <span class="ar" lang="ar" dir="rtl">عِلْمُ الصَّرْفِ (পৃ. ১–৫৯)</span> — হাতে-লেখা সরফ নোটের পূর্ণাঙ্গ মানচিত্র
+          <ul>
+            <li>
+              পরিচয় ও ৭ প্রকার কালিমা (পৃ. ১–৭)
+              <ul>
+                <li>সংজ্ঞা, আলোচ্য বিষয় ও ১২টি মৌলিক পরিভাষা</li>
+                <li>হফতে আকসাম: صَحِيحٌ، مَهْمُوزٌ، مِثَالٌ، أَجْوَفُ، نَاقِصٌ، لَفِيفٌ، مُضَاعَفٌ</li>
+                <li>حُرُوفُ الْعِلَّةِ (ا، و، ي) ও আলিফ-হামযার ২টি পার্থক্য</li>
+              </ul>
+            </li>
+            <li>
+              قَوَاعِدُ الْمَهْمُوزِ — ৬টি কায়দা (পৃ. ৮–১৩)
+              <ul>
+                <li>১. رَأْسٌ ← رَاسٌ | بُؤْسٌ ← بُوسٌ | ذِئْبٌ ← ذِيبٌ</li>
+                <li>২. أَأْمَنَ ← آمَنَ (+ ব্যতিক্রম: مُرْ، خُذْ، كُلْ)</li>
+                <li>৩. يَسْأَلُ ← يَسَلُ | قَدْ أَفْلَحَ ← قَدْ فَلَحَ</li>
+                <li>৪. مَقْرُوءٌ ← مَقْرُوٌّ | خَطِيئَةٌ ← خَطِيَّةٌ | أُفَيْئِسٌ ← أُفَيِّسٌ</li>
+                <li>৫. مِئَرٌ ← مِيَرٌ | جُؤَنٌ ← جُوَنٌ | سُؤَالٌ ← سُوَالٌ</li>
+                <li>৬. أَئِمَّةٌ (মাকসূর → ي) | أُوَاخِذُ (অন্যান্য → و)</li>
+              </ul>
+            </li>
+            <li>
+              قَوَاعِدُ الْمِثَالِ — ৭টি কায়দা (পৃ. ১৪–১৮)
+              <ul>
+                <li>১. يَوْعِدُ ← يَعِدُ (+ মাসদার عِدَةٌ، زِنَةٌ)</li>
+                <li>২. يَوْهَبُ ← يَهَبُ | يَقَعُ | يَذَعُ (হরফে হালকী)</li>
+                <li>৩. مِوْزَانٌ ← مِيزَانٌ | إِيقَاظٌ</li>
+                <li>৪. مُيْقِنٌ ← مُوقِنٌ | مُوسِرٌ</li>
+                <li>৫. اِوْتَقَدَ ← اِتَّقَدَ | اِيْتَسَرَ ← اِتَّسَرَ</li>
+                <li>৬. وُجُوهٌ ← أُجُوهٌ | إِشَاحٌ | أَدْؤُرٌ</li>
+                <li>৭. وَوَاصِلُ ← أَوَاصِلُ | وُوَّلُ ← أُوَّلُ</li>
+              </ul>
+            </li>
+            <li>
+              قَوَاعِدُ الْأَجْوَفِ — ৯টি কায়দা + مَبِيعٌ (পৃ. ১৯–৩০)
+              <ul>
+                <li>১. قَوَلَ ← قَالَ | خَافَ | بَاعَ (৮টি ব্যতিক্রমসহ)</li>
+                <li>২. قُلْنَ | خِفْنَ | بِعْنَ (৩ সুরত)</li>
+                <li>৩. يَقْوُلُ ← يَقُولُ | يَبْيِعُ ← يَبِيعُ</li>
+                <li>৪. يُقْوَلُ ← يُقَالُ | يُبَاعُ (৫টি ব্যতিক্রমসহ)</li>
+                <li>৫. قُوِلَ ← قِيلَ | بُيِعَ ← بِيعَ</li>
+                <li>৬. قَاوِلٌ ← قَائِلٌ | بَائِعٌ (ব্যতিক্রম: مُقَاوِمٌ، عَاوِدٌ)</li>
+                <li>৭. قِوَامٌ ← قِيَامٌ | صِيَامٌ</li>
+                <li>৮. حِوَاضٌ ← حِيَاضٌ | رِيَاضٌ</li>
+                <li>৯. إِعْلَاوٌ ← إِعْلَاءٌ | إِنْشَاءٌ</li>
+                <li>বিশেষ তা'লীল: مَبْيُوعٌ ← مَبِيُوعٌ ← مَبُوعٌ ← مِبُوعٌ ← مَبِيعٌ</li>
+              </ul>
+            </li>
+            <li>
+              قَوَاعِدُ النَّاقِصِ — ৯টি কায়দা (পৃ. ৩১–৪০)
+              <ul>
+                <li>১. قَوِوَ ← قَوِيَ | رَضِيَ</li>
+                <li>২. يَقْوَوُ ← يَقْوَى | يَرْضَى</li>
+                <li>৩. يَدْعُوُ ← يَدْعُو | يَرْمِي (৮ সুরত)</li>
+                <li>৪. تَدْعُوِينَ ← تَدْعِينَ | تَرْمِينَ</li>
+                <li>৫. تَرْمِيُونَ ← تَرْمُونَ | تَهْدُونَ</li>
+                <li>৬. مَرْمُويٌ ← مَرْمِيٌّ | مَهْدِيٌّ</li>
+                <li>৭. تَعَلُّوًا ← تَعَلِّيًا | تَلَقِّيًا</li>
+                <li>৮. دُنْوَا ← دُنْيَا | تَقْيَى ← تَقْوَى</li>
+                <li>৯. دُلُووٌ ← دُلِيٌّ | عُصِيٌّ</li>
+              </ul>
+            </li>
+            <li>
+              الصَّرْفُ الصَّغِيرُ وَالتَّعْلِيلَاتُ — ৩৮+ শব্দ (পৃ. ২৯, ৪১–৫৭)
+              <ul>
+                <li>الْقَوْلُ (৮টি) · الْبَيْعُ (৪টি) · الْخَوْفُ (৩টি)</li>
+                <li>الدُّعَاءُ (১৫টি) · الرَّمْيُ (৫টি) · الرِّضْوَانُ (৩টি)</li>
+              </ul>
+            </li>
+            <li>
+              قَوَاعِدُ الْمُضَاعَفِ — ৩টি কায়দা (পৃ. ৫৮–৫৯)
+              <ul>
+                <li>১. ذَبَبَ ← ذَبَّ | مَدَدَ ← مَدَّ</li>
+                <li>২. يَذْبُبُ ← يَذُبُّ</li>
+                <li>৩. জাযম ৪ সুরত: لَمْ يَذُبَّ / يَذُبِّ / يَذُبُّ / يَذْبُبْ</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ট্যাব ৪: অনুশীলন ড্রিল (Interactive Challenge Mode) -->
+  <section class="q-panel" data-panel="drill" hidden>
+    <div class="q-drill-box">
+      <div class="q-drill-head">
+        <div>
+          <h2 style="margin:0">🎯 তা'লীল ও কায়দা অনুশীলন ড্রিল</h2>
+          <small style="color:var(--muted)">মূল রূপ দেখে চূড়ান্ত রূপ বা সঠিক কায়দা নির্ণয় করুন</small>
+        </div>
+        <div class="q-drill-stats">
+          <span>ধারাবাহিক সঠিক: <strong id="drill-streak">০</strong></span>
+          <span>সর্বোচ্চ স্কোর: <strong id="drill-best">০</strong></span>
+        </div>
+      </div>
+
+      <div class="q-chips" id="drill-filter" style="margin-top:12px">
+        <button type="button" class="q-chip is-active" data-dgroup="all">সব অধ্যায়</button>
+        {groups.map(([key, meta]) => (
+          <button type="button" class="q-chip" data-dgroup={key}>{meta.label}</button>
+        ))}
+      </div>
+
+      <div class="q-drill-card" id="drill-card">
+        <div class="q-drill-q" id="drill-q"></div>
+        <div class="q-drill-opts" id="drill-opts"></div>
+        <div class="q-drill-fb" id="drill-fb" hidden></div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn" id="drill-next">পরের প্রশ্ন →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ট্যাব ৫: পরিভাষা, ৭ প্রকার ও ৫৯ পৃষ্ঠার নোট ব্রাউজার -->
+  <section class="q-panel" data-panel="ref" hidden>
+    <h2>১. ইলমুস সরফের ১২টি মৌলিক পরিভাষা (পৃ. ১–২)</h2>
+    <div class="q-ref-grid">
+      {BASIC_TERMS.map((t) => (
+        <div class="q-ref-card">
+          <div class="ar" lang="ar" dir="rtl" style="font-size:1.35em;font-weight:700">{t.ar}</div>
+          <strong>{t.bn}</strong> <small style="color:var(--muted)">· পৃ. {t.page}</small>
+          <p style="margin:.35em 0 0">{t.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <h2>২. ৭ প্রকার কালিমা / হফতে আকসাম (পৃ. ২–৫)</h2>
+    <div class="q-ref-grid">
+      {SEVEN_TYPES.map((st) => (
+        <div class="q-ref-card">
+          <div class="ar" lang="ar" dir="rtl" style="font-size:1.25em;font-weight:700">{st.nameAr}</div>
+          <strong>{st.nameBn}</strong> <small style="color:var(--muted)">({st.parent} · পৃ. {st.page})</small>
+          <p style="margin:.35em 0">{st.subtypes.join(' · ')}</p>
+          <div class="ar" lang="ar" dir="rtl" style="color:var(--blue)">{st.examples.join(' — ')}</div>
+        </div>
+      ))}
+    </div>
+
+    <h2>৩. হাতে-লেখা নোটের ৮টি লেখার ভুল ও শুদ্ধিকরণ তালিকা</h2>
+    <p style="color:var(--muted)">মূল ট্রান্সক্রিপশনটি অপরিবর্তিত অবস্থায় <code>curriculum/sarf-handwritten-notes.md</code>-এ সংরক্ষিত আছে; পাঠ ও ইন্টারঅ্যাক্টিভ ভিউতে নিচের ৮টি শুদ্ধ রূপ ব্যবহার করা হয়েছে:</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>পৃষ্ঠা</th><th>নোটে যা লেখা ছিল</th><th>শুদ্ধ রূপ</th><th>কারণ</th></tr>
+        </thead>
+        <tbody>
+          {ERRATA_NOTES.map((e) => (
+            <tr>
+              <td>{e.page}</td>
+              <td><span class="ar" lang="ar">{e.original}</span></td>
+              <td><strong class="ar" lang="ar">{e.corrected}</strong></td>
+              <td>{e.reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- স্লাইড-ডেটা ক্লায়েন্ট স্ক্রিপ্টের জন্য -->
+  <script id="sarf-data-json" type="application/json" set:html={JSON.stringify({ talilat: TALILAT, qawaid: QAWAID })}></script>
+</Base>
+
+<style>
+  .q-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .q-tab {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .q-tab.is-active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .q-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .q-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .q-chip {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: .92em;
+    cursor: pointer;
+  }
+  .q-chip.is-active {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .q-search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .q-input, .q-select {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+  }
+  .q-count {
+    color: var(--muted);
+    font-size: .92em;
+    margin: 6px 0 12px;
+  }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--blue);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q-card.c-green { border-top-color: var(--green); }
+  .q-card.c-red { border-top-color: var(--red); }
+  .q-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .q-badge {
+    font-size: .82em;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .q-hukm {
+    font-size: .78em;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .q-hukm.is-wajib { background: rgba(192, 57, 43, .14); color: var(--red); }
+  .q-hukm.is-jaiz { background: rgba(29, 127, 71, .14); color: var(--green); }
+  .q-hukm.is-ex { background: rgba(184, 134, 11, .16); color: var(--gold); }
+  .q-page { margin-inline-start: auto; color: var(--muted); }
+  .q-title-bn { margin: 0; font-size: 1.05em; }
+  .q-title-ar { font-size: 1.15em; color: var(--blue); }
+  .q-rule { margin: 0; font-size: .95em; line-height: 1.6; }
+  .q-examples { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .q-ex-pill {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 1.02em;
+  }
+  .q-ex-note { color: var(--muted); font-size: .82em; margin-inline-start: auto; }
+  .q-details { font-size: .9em; color: var(--muted); margin-top: 4px; }
+  .q-details summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  .q-details ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .q-card-foot { margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border); font-size: .9em; }
+
+  .is-recall-on .recall-hide {
+    filter: blur(6px);
+    user-select: none;
+    transition: filter .15s;
+  }
+  .is-recall-on .q-card:hover .recall-hide,
+  .is-recall-on .recall-hide.is-revealed {
+    filter: none;
+  }
+
+  /* সরফে সগীর ও তা'লীল প্লেয়ার */
+  .q-saghir-box, .q-player-box, .q-drill-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .q-saghir-box h2 { margin: 0 0 10px; font-size: 1.15em; }
+  .q-saghir-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .q-saghir-meta { font-size: .9em; color: var(--muted); margin-bottom: 10px; }
+  .q-saghir-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg);
+    padding: 14px;
+    border-radius: 10px;
+    font-family: var(--ar-font, 'Amiri', serif);
+    font-size: 1.45em;
+    line-height: 2;
+  }
+  .q-token-btn {
+    background: rgba(30, 95, 168, .12);
+    color: var(--blue);
+    border: 1px solid rgba(30, 95, 168, .35);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .q-token-btn:hover, .q-token-btn.is-active {
+    background: var(--blue);
+    color: #fff;
+  }
+  .q-player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .q-word-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .q-word-pill {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-family: var(--ar-font, 'Amiri', serif);
+    font-size: 1.15em;
+    cursor: pointer;
+  }
+  .q-word-pill.is-active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .q-stage {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .q-stage-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: .88em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .q-meta-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .q-stage-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 8px;
+    font-family: var(--ar-font, 'Amiri', serif);
+    font-size: 1.85em;
+  }
+  .q-step-node {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    opacity: .55;
+    transition: all .2s;
+  }
+  .q-step-node.is-current {
+    opacity: 1;
+    border-color: var(--blue);
+    box-shadow: 0 4px 14px rgba(30, 95, 168, .18);
+    transform: scale(1.05);
+  }
+  .q-step-node.is-done {
+    opacity: .9;
+    border-color: var(--green);
+  }
+  .q-step-node.is-masked {
+    filter: blur(8px);
+    cursor: pointer;
+  }
+  .q-stage-explain {
+    background: var(--card);
+    border-left: 4px solid var(--blue);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 10px 0 14px;
+    line-height: 1.65;
+  }
+  .q-stage-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .q-step-indicator {
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 6px;
+  }
+
+  /* ড্রিল ও রেফারেন্স */
+  .q-drill-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-drill-stats { display: flex; gap: 14px; font-size: .95em; }
+  .q-drill-card {
+    margin-top: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .q-drill-q { font-size: 1.1em; font-weight: 700; margin-bottom: 12px; }
+  .q-drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .q-opt-btn {
+    text-align: start;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .q-opt-btn.is-right { background: rgba(29, 127, 71, .18); border-color: var(--green); font-weight: 700; }
+  .q-opt-btn.is-wrong { background: rgba(192, 57, 43, .16); border-color: var(--red); }
+  .q-drill-fb { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--card); border-left: 4px solid var(--green); }
+  .q-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .q-ref-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+</style>
+
+<script>
+  import { initHarakatToggle, applyHarakat, isHarakatShown, bnNum } from '../../lib/client';
+  import { normalizeArabic } from '../../lib/arabic';
+
+  initHarakatToggle();
+
+  const rawJson = document.getElementById('sarf-data-json')?.textContent || '{}';
+  const { talilat, qawaid } = JSON.parse(rawJson) as { talilat: any[]; qawaid: any[] };
+
+  // ১. ট্যাব সুইচিং
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.q-tab')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.q-panel')];
+
+  function activateTab(name: string) {
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    panels.forEach((p) => {
+      const on = p.dataset.panel === name;
+      p.classList.toggle('is-active', on);
+      p.hidden = !on;
+    });
+    applyHarakat(isHarakatShown());
+  }
+
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    const name = t.dataset.tab!;
+    activateTab(name);
+    history.replaceState(null, '', '#' + name);
+  }));
+
+  const hashTab = location.hash.replace('#', '');
+  if (['qawaid', 'talil', 'tashjir', 'drill', 'ref'].includes(hashTab)) activateTab(hashTab);
+
+  // ২. কায়দা এক্সপ্লোরার ফিল্টার ও মুখস্থ মোড
+  let activeGroup = new URLSearchParams(location.search).get('group') || 'all';
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-group]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#q-grid .q-card')];
+  const searchInput = document.getElementById('q-search') as HTMLInputElement;
+  const countEl = document.getElementById('q-count')!;
+  const gridEl = document.getElementById('q-grid')!;
+  const recallBtn = document.getElementById('q-recall-btn')!;
+
+  function filterQawaid() {
+    const q = normalizeArabic(searchInput.value.trim()).toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const grpOk = activeGroup === 'all' || card.dataset.group === activeGroup;
+      const hay = normalizeArabic(card.dataset.search || '').toLowerCase();
+      const txtOk = !q || hay.includes(q);
+      const show = grpOk && txtOk;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    countEl.textContent = `মোট ${bnNum(shown)}টি কায়দা দেখানো হচ্ছে`;
+  }
+
+  chips.forEach((c) => {
+    if (c.dataset.group === activeGroup) {
+      chips.forEach((x) => x.classList.remove('is-active'));
+      c.classList.add('is-active');
+    }
+    c.addEventListener('click', () => {
+      activeGroup = c.dataset.group!;
+      chips.forEach((x) => x.classList.toggle('is-active', x === c));
+      filterQawaid();
+    });
+  });
+  searchInput.addEventListener('input', filterQawaid);
+  filterQawaid();
+
+  recallBtn.addEventListener('click', () => {
+    const on = gridEl.classList.toggle('is-recall-on');
+    recallBtn.setAttribute('aria-pressed', String(on));
+    recallBtn.textContent = on ? '👁️ মুখস্থ মোড চালু (সব দেখুন)' : '🧠 মুখস্থ মোড';
+  });
+
+  // ৩. সরফে সগীর ও ধাপে ধাপে তা'লীল প্লেয়ার
+  const saghirTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-saghir]')];
+  const saghirPanels = [...document.querySelectorAll<HTMLElement>('[data-saghir-panel]')];
+  saghirTabs.forEach((btn) => btn.addEventListener('click', () => {
+    const id = btn.dataset.saghir!;
+    saghirTabs.forEach((b) => b.classList.toggle('is-active', b === btn));
+    saghirPanels.forEach((p) => { p.hidden = p.dataset.saghirPanel !== id; });
+  }));
+
+  const talilSelect = document.getElementById('talil-select') as HTMLSelectElement;
+  const metaEl = document.getElementById('talil-meta')!;
+  const chainEl = document.getElementById('talil-chain')!;
+  const explainEl = document.getElementById('talil-explain')!;
+  const indEl = document.getElementById('step-indicator')!;
+  const prevBtn = document.getElementById('step-prev') as HTMLButtonElement;
+  const nextBtn = document.getElementById('step-next') as HTMLButtonElement;
+  const allBtn = document.getElementById('step-all') as HTMLButtonElement;
+  const guessBtn = document.getElementById('step-guess') as HTMLButtonElement;
+
+  let curTalil = talilat.find((t) => t.id === talilSelect.value) || talilat[0];
+  let curStep = 0;
+  let showAll = false;
+  let guessMode = false;
+
+  function renderTalil() {
+    const metaParts = [
+      `মূল: ${curTalil.origin}`,
+      curTalil.familyLabel ? `সরফে সগীর: ${curTalil.familyLabel}` : '',
+      curTalil.sigha ? `সীগাহ: ${curTalil.sigha}` : '',
+      curTalil.bahs ? `বহস: ${curTalil.bahs}` : '',
+      curTalil.bab ? `বাব: ${curTalil.bab}` : '',
+      curTalil.madda ? `মাদ্দাহ: ${curTalil.madda}` : '',
+      `পৃ. ${curTalil.page}`,
+    ].filter(Boolean);
+
+    metaEl.innerHTML = metaParts.map((m) => `<span class="q-meta-pill">${m}</span>`).join('');
+
+    chainEl.innerHTML = curTalil.steps
+      .map((st: any, idx: number) => {
+        const cls = showAll || idx <= curStep ? (idx === curStep ? 'is-current' : 'is-done') : '';
+        const masked = guessMode && !showAll && idx > curStep ? 'is-masked' : '';
+        const arrow = idx < curTalil.steps.length - 1 ? '<span style="color:var(--muted)">←</span>' : '';
+        return `<span class="q-step-node ${cls} ${masked}" data-step-idx="${idx}">${st.form}</span>${arrow}`;
+      })
+      .join('');
+
+    chainEl.querySelectorAll<HTMLElement>('[data-step-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        showAll = false;
+        curStep = Number(el.dataset.stepIdx);
+        renderTalil();
+      });
+    });
+
+    if (showAll) {
+      explainEl.innerHTML = curTalil.steps
+        .map((st: any, i: number) => `<div><b>ধাপ ${bnNum(i + 1)} (${st.rule}):</b> <span class="ar" lang="ar">${st.form}</span> — ${st.explain}</div>`)
+        .join('');
+      indEl.textContent = `সব ${bnNum(curTalil.steps.length)}টি ধাপ`;
+    } else {
+      const st = curTalil.steps[curStep];
+      explainEl.innerHTML = `<strong>ধাপ ${bnNum(curStep + 1)}: ${st.rule}</strong><br>${st.explain}`;
+      indEl.textContent = `ধাপ ${bnNum(curStep + 1)} / ${bnNum(curTalil.steps.length)}`;
+    }
+
+    prevBtn.disabled = curStep === 0 && !showAll;
+    nextBtn.disabled = curStep >= curTalil.steps.length - 1 && !showAll;
+
+    document.querySelectorAll<HTMLElement>('[data-talil-pick]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.talilPick === curTalil.id);
+    });
+    talilSelect.value = curTalil.id;
+    applyHarakat(isHarakatShown());
+  }
+
+  function loadTalil(id: string) {
+    const found = talilat.find((t) => t.id === id);
+    if (!found) return;
+    curTalil = found;
+    curStep = 0;
+    showAll = false;
+    renderTalil();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-talil-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      loadTalil(btn.dataset.talilPick!);
+      document.getElementById('talil-player')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  talilSelect.addEventListener('change', () => loadTalil(talilSelect.value));
+  prevBtn.addEventListener('click', () => { showAll = false; if (curStep > 0) curStep--; renderTalil(); });
+  nextBtn.addEventListener('click', () => { showAll = false; if (curStep < curTalil.steps.length - 1) curStep++; renderTalil(); });
+  allBtn.addEventListener('click', () => { showAll = !showAll; renderTalil(); });
+  guessBtn.addEventListener('click', () => {
+    guessMode = !guessMode;
+    guessBtn.setAttribute('aria-pressed', String(guessMode));
+    renderTalil();
+  });
+  renderTalil();
+
+  // ৪. মহা-তাশজীর (Markmap) ইন্টিগ্রেশন
+  const qTashjir = document.getElementById('q-tashjir');
+  const qMmBtn = document.getElementById('q-mm-btn') as HTMLButtonElement | null;
+  const qMmRecall = document.getElementById('q-mm-recall') as HTMLButtonElement | null;
+  const qMmFold = document.getElementById('q-mm-fold') as HTMLButtonElement | null;
+
+  async function openQawaidMarkmap(btn: HTMLButtonElement, recall: boolean) {
+    if (!qTashjir) return;
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = '⏳ লোড হচ্ছে…';
+    try {
+      const { openMarkmap } = await import('../../lib/markmap-view');
+      await openMarkmap(qTashjir, btn, { recall, title: 'হাতে-লেখা সরফ নোট (পৃ. ১–৫৯)' });
+    } catch (e) {
+      alert('ইন্টারঅ্যাক্টিভ ভিউ লোড করা যায়নি।');
+      console.error(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+  }
+
+  qMmBtn?.addEventListener('click', () => openQawaidMarkmap(qMmBtn, false));
+  qMmRecall?.addEventListener('click', () => openQawaidMarkmap(qMmRecall, true));
+  let allFolded = false;
+  qMmFold?.addEventListener('click', () => {
+    allFolded = !allFolded;
+    qTashjir?.querySelectorAll('li li.has-kids').forEach((li) => li.classList.toggle('is-collapsed', allFolded));
+    if (qMmFold) qMmFold.textContent = allFolded ? '▸ সব খোলো' : '▾ সব ভাঁজ / খোলো';
+  });
+
+  // ৫. অনুশীলন ড্রিল (Interactive Drill)
+  let drillGroup = 'all';
+  let streak = 0;
+  let best = Number(localStorage.getItem('sns-sarf-drill-best') || '0');
+  const streakEl = document.getElementById('drill-streak')!;
+  const bestEl = document.getElementById('drill-best')!;
+  const drillQEl = document.getElementById('drill-q')!;
+  const drillOptsEl = document.getElementById('drill-opts')!;
+  const drillFbEl = document.getElementById('drill-fb')!;
+  const drillNextBtn = document.getElementById('drill-next')!;
+  bestEl.textContent = bnNum(best);
+
+  function nextDrill() {
+    const pool = qawaid.filter((q) => drillGroup === 'all' || q.group === drillGroup);
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    const ex = target.examples[Math.floor(Math.random() * target.examples.length)];
+    const wrongPool = qawaid.filter((q) => q.id !== target.id);
+    const wrongs = wrongPool.sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [target, ...wrongs].sort(() => Math.random() - 0.5);
+
+    drillQEl.innerHTML = `<span class="ar" lang="ar" dir="rtl" style="font-size:1.4em;color:var(--blue)">${ex.from} ← ${ex.to}</span><br>এই পরিবর্তনটি কোন কায়দার অধীনে হয়েছে?`;
+    drillFbEl.hidden = true;
+    drillOptsEl.innerHTML = opts
+      .map((o) => `<button type="button" class="q-opt-btn" data-oid="${o.id}"><b>${o.groupBn} কায়দা ${bnNum(o.num)}:</b> ${o.titleBn}</button>`)
+      .join('');
+
+    drillOptsEl.querySelectorAll<HTMLButtonElement>('.q-opt-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const picked = b.dataset.oid;
+        const ok = picked === target.id;
+        drillOptsEl.querySelectorAll<HTMLButtonElement>('.q-opt-btn').forEach((x) => {
+          x.disabled = true;
+          if (x.dataset.oid === target.id) x.classList.add('is-right');
+          else if (x === b && !ok) x.classList.add('is-wrong');
+        });
+        if (ok) {
+          streak++;
+          if (streak > best) {
+            best = streak;
+            localStorage.setItem('sns-sarf-drill-best', String(best));
+          }
+        } else {
+          streak = 0;
+        }
+        streakEl.textContent = bnNum(streak);
+        bestEl.textContent = bnNum(best);
+        drillFbEl.hidden = false;
+        drillFbEl.innerHTML = `<b>${ok ? '✅ সঠিক!' : '❌ ভুল উত্তর।'}</b> ${target.rule} <small>(পৃ. ${target.pages})</small>`;
+      });
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-dgroup]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      drillGroup = btn.dataset.dgroup!;
+      document.querySelectorAll<HTMLButtonElement>('[data-dgroup]').forEach((x) => x.classList.toggle('is-active', x === btn));
+      nextDrill();
+    });
+  });
+  drillNextBtn.addEventListener('click', nextDrill);
+  nextDrill();
+</script>

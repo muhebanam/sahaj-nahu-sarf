@@ -35,13 +35,14 @@ const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => 
         {d.title}
       </h1>
       <span class={`badge ${d.status === 'যাচাইকৃত' ? 'ok' : 'draft'}`}>{d.status}</span>
-      <small> · বইয়ের পৃষ্ঠা {d.bookPage}</small>
+      <small> · {d.source ? `${d.source} (পৃ. ${d.bookPage})` : `বইয়ের পৃষ্ঠা ${d.bookPage}`}</small>
     </header>
 
     <div class="toolbar" data-pagefind-ignore>
       <button class="icon-btn" id="harakat-btn" type="button">হারাকাত লুকান</button>
       <button class="icon-btn" type="button" onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
       <button class="icon-btn" type="button" data-done-btn={lesson.id} aria-pressed="false"><span data-label>পাঠ সম্পন্ন হিসেবে চিহ্নিত করুন</span></button>
+      {d.source && <a class="icon-btn" href={u('/sarf/qawaid/')}>⚡ ইন্টারঅ্যাক্টিভ কায়দা ও তা'লীল ভিউ</a>}
     </div>
 
     {d.status === 'খসড়া' && (
@@ -57,8 +58,11 @@ const tokens = searchTokens([d.titleAr, lesson.body || '', ...d.quiz.map((q) => 
     <Quiz items={d.quiz} />
 
     <p class="source">
-      📖 সূত্র: আল-মুলাখখাস (<span class="ar" lang="ar">الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ</span>, উস্তায মাজদী হাজ্জাজ), পৃষ্ঠা {d.bookPage}।
-      ব্যাখ্যা ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় নতুন করে লেখা।
+      {d.source ? (
+        <>📖 সূত্র: {d.source}, পৃষ্ঠা {d.bookPage}। ব্যাকরণগত যাচাই ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় সাজানো।</>
+      ) : (
+        <>📖 সূত্র: আল-মুলাখখাস (<span class="ar" lang="ar">الْمُلَخَّصُ فِي النَّحْوِ وَالصَّرْفِ</span>, উস্তায মাজদী হাজ্জাজ), পৃষ্ঠা {d.bookPage}। ব্যাখ্যা ও গাছ-চিত্র এই সাইটের নিজস্ব ভাষা ও নকশায় নতুন করে লেখা।</>
+      )}
     </p>
     <div hidden data-pagefind-weight="2">{tokens}</div>
   </article>

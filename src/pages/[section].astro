@@ -27,11 +27,18 @@ const modules = MODULES.filter((m) => m.section === section).map((m) => {
 <Base title={s.title} active={section}>
   <h1><span class="ar" lang="ar" dir="rtl" style={`color:var(--${s.color})`}>{s.titleAr}</span> — {s.title}</h1>
   {section === 'sarf' && (
-    <a class="tool-banner" href={u('/sarf/tasrif/')}>
-      <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
-      <span><b>তাসরীফ (গারদান) টেবিল</b><br /><small>প্রচলিত ফে'লের পূর্ণ গারদান, হারাকাতসহ</small></span>
-      <span aria-hidden="true">→</span>
-    </a>
+    <>
+      <a class="tool-banner" href={u('/sarf/tasrif/')}>
+        <span class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</span>
+        <span><b>তাসরীফ (গারদান) টেবিল</b><br /><small>প্রচলিত ফে'লের পূর্ণ গারদান, হারাকাতসহ</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="tool-banner" href={u('/sarf/qawaid/')}>
+        <span class="ar" lang="ar" dir="rtl">الْقَوَاعِدُ</span>
+        <span><b>সরফ কায়দা ও তা'লীল ইন্টারঅ্যাক্টিভ ভিউ</b><br /><small>৩৪টি কায়দা, ৩৮+ ধাপে ধাপে তা'লীল প্লেয়ার, সরফে সগীর, মহা-তাশজীর ও অনুশীলন ড্রিল</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </>
   )}
   <p>{s.desc} বইয়ের পৃষ্ঠা {s.pages}। পাঠ শেষ হলে পাশের বৃত্তে চাপ দিয়ে ✓ দিন — অগ্রগতি এই ব্রাউজারেই সংরক্ষিত থাকবে।</p>
 

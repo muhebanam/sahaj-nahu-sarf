@@ -11,6 +11,7 @@ const lessons = defineCollection({
     section: z.enum(['nahw', 'sarf', 'imla']),
     order: z.number().default(0), // মডিউলের ভেতরে ক্রম
     bookPage: z.string(), // যেমন "১১–১২"
+    source: z.string().optional(), // যেমন "হাতে-লেখা ইলমুস সরফ নোট"
     status: z.enum(['খসড়া', 'যাচাইকৃত']).default('খসড়া'),
     summary: z.string().optional(),
     quiz: z
